@@ -1,0 +1,24 @@
+[project]
+name = "income-reconcilliation"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiofiles>=24.1.0",
+    "faiss-cpu>=1.11.0.post1",
+    "fastapi>=0.116.1",
+    "fastmcp>=2.10.6",
+    "langchain>=0.3.26",
+    "langchain-community>=0.3.27",
+    "langchain-experimental>=0.3.4",
+    "langchain-huggingface>=0.3.1",
+    "langchain-mcp-adapters>=0.1.9",
+    "langchain-ollama>=0.3.10",
+    "langchain-openai>=0.3.28",
+    "langgraph>=0.5.4",
+    "pandas>=2.3.1",
+    "pillow>=11.3.0",
+    "pymupdf>=1.26.3",
+    "sentence-transformers>=5.0.0",
+]

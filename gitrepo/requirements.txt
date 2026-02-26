@@ -1,0 +1,15 @@
+langchain
+langchain-huggingface
+fastapi
+fastmcp
+langgraph
+langchain-mcp-adapters
+langchain-community
+PyMuPDF
+langchain-openai
+pillow
+pandas
+sentence-transformers
+faiss-cpu
+aiofiles
+langchain-experimental

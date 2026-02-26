@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vector Search API Test Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border-left: 5px solid #667eea;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .response-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .response-container h3 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .response-success {
+            border-color: #28a745;
+            background: #f8fff8;
+        }
+
+        .response-error {
+            border-color: #dc3545;
+            background: #fff8f8;
+        }
+
+        .response-loading {
+            border-color: #ffc107;
+            background: #fffef8;
+        }
+
+        .json-response {
+            background: #f1f3f4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-success { background-color: #28a745; }
+        .status-error { background-color: #dc3545; }
+        .status-loading { background-color: #ffc107; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .context-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .context-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.1);
+        }
+
+        .context-card.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .context-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .context-meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .search-result {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .search-result h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .search-result-content {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .search-result-metadata {
+            font-size: 12px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .api-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+        }
+
+        .api-status.online {
+            background: #28a745;
+        }
+
+        .api-status.offline {
+            background: #dc3545;
+        }
+
+        .search-mode {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-mode input[type="radio"] {
+            display: none;
+        }
+
+        .search-mode label {
+            padding: 10px 20px;
+            background: #e9ecef;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .search-mode input[type="radio"]:checked + label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .cache-stats {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .cache-stats h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .form-row, .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .search-mode {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="api-status" id="apiStatus">🔄 Checking...</div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Vector Search API</h1>
+            <p>Test Interface for Document Search & Context Retrieval</p>
+        </div>
+
+        <div class="content">
+            <!-- API Status Section -->
+            <div class="section">
+                <h2><span class="section-icon">🏥</span>API Status & Cache Management</h2>
+                <button class="btn" onclick="checkApiStatus()">Check API Status</button>
+                <button class="btn btn-secondary" onclick="getCacheStats()">Get Cache Stats</button>
+                <button class="btn btn-danger" onclick="clearCache()">Clear Cache</button>
+                <div id="statusResponse" class="response-container" style="display: none;"></div>
+            </div>
+
+            <!-- User Context Selection -->
+            <div class="section">
+                <h2><span class="section-icon">👤</span>User Context Selection</h2>
+                
+                <div class="form-group">
+                    <label>User ID:</label>
+                    <input type="number" id="userId" placeholder="Enter user ID" value="1">
+                    <button class="btn btn-secondary" onclick="getUserContexts()">Load User Contexts</button>
+                </div>
+                
+                <div id="contextResponse" class="response-container" style="display: none;"></div>
+                <div id="contextList"></div>
+            </div>
+
+            <!-- Vector Search Section -->
+            <div class="section">
+                <h2><span class="section-icon">🔍</span>Vector Search</h2>
+                
+                <!-- Search Mode Selection -->
+                <div class="search-mode">
+                    <input type="radio" id="searchAll" name="searchMode" value="all" checked>
+                    <label for="searchAll">Search All Documents</label>
+                    
+                    <input type="radio" id="searchDoc" name="searchMode" value="document">
+                    <label for="searchDoc">Search Specific Document</label>
+                    
+                    <input type="radio" id="searchContext" name="searchMode" value="context">
+                    <label for="searchContext">Search Specific Context</label>
+                </div>
+
+                <div class="form-group">
+                    <label>Search Question:</label>
+                    <textarea id="searchQuestion" placeholder="Enter your search question here...
+Examples:
+- What is the total amount in the invoice?
+- What items were purchased?
+- Who is the seller?
+- What is the delivery date?"></textarea>
+                </div>
+
+                <div class="form-row" id="searchParameters">
+                    <div class="form-group">
+                        <label>Document ID (for document search):</label>
+                        <input type="text" id="docId" placeholder="Enter document ID">
+                    </div>
+                    <div class="form-group">
+                        <label>Context ID (for context search):</label>
+                        <input type="number" id="contextId" placeholder="Enter context ID">
+                    </div>
+                </div>
+
+                <button class="btn" onclick="performSearch()">🔍 Search</button>
+                <button class="btn btn-secondary" onclick="clearSearchResults()">Clear Results</button>
+
+                <div id="searchResponse" class="response-container" style="display: none;"></div>
+                <div id="searchResults"></div>
+            </div>
+
+            <!-- Sample Questions Section -->
+            <div class="section">
+                <h2><span class="section-icon">💡</span>Sample Search Questions</h2>
+                <p style="margin-bottom: 15px; color: #666;">Click on any sample question to use it:</p>
+                
+                <div style="display: grid; gap: 10px;">
+                    <button class="btn btn-secondary" onclick="setSampleQuestion('What is the total amount?')">What is the total amount?</button>
+                    <button class="btn btn-secondary" onclick="setSampleQuestion('What items were purchased?')">What items were purchased?</button>
+                    <button class="btn btn-secondary" onclick="setSampleQuestion('Who is the seller or supplier?')">Who is the seller or supplier?</button>
+                    <button class="btn btn-secondary" onclick="setSampleQuestion('What is the invoice number or PO number?')">What is the invoice number or PO number?</button>
+                    <button class="btn btn-secondary" onclick="setSampleQuestion('What is the delivery date?')">What is the delivery date?</button>
+                    <button class="btn btn-secondary" onclick="setSampleQuestion('What is the quantity of items?')">What is the quantity of items?</button>
+                    <button class="btn btn-secondary" onclick="setSampleQuestion('What is the unit price?')">What is the unit price?</button>
+                    <button class="btn btn-secondary" onclick="setSampleQuestion('What is the buyer information?')">What is the buyer information?</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SEARCH_API_BASE_URL = 'http://localhost:9000';
+        let selectedContextId = null;
+        let selectedDocId = null;
+        let userContexts = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            checkApiStatus();
+            setupSearchModeHandlers();
+            
+            // Check API status every 30 seconds
+            setInterval(checkApiStatus, 30000);
+        });
+
+        function setupSearchModeHandlers() {
+            const searchModeRadios = document.querySelectorAll('input[name="searchMode"]');
+            searchModeRadios.forEach(radio => {
+                radio.addEventListener('change', handleSearchModeChange);
+            });
+            
+            handleSearchModeChange(); // Initial setup
+        }
+
+        function handleSearchModeChange() {
+            const selectedMode = document.querySelector('input[name="searchMode"]:checked').value;
+            const docIdInput = document.getElementById('docId');
+            const contextIdInput = document.getElementById('contextId');
+            
+            // Reset inputs
+            docIdInput.disabled = true;
+            contextIdInput.disabled = true;
+            docIdInput.style.opacity = '0.5';
+            contextIdInput.style.opacity = '0.5';
+            
+            switch(selectedMode) {
+                case 'document':
+                    docIdInput.disabled = false;
+                    docIdInput.style.opacity = '1';
+                    break;
+                case 'context':
+                    contextIdInput.disabled = false;
+                    contextIdInput.style.opacity = '1';
+                    break;
+                case 'all':
+                default:
+                    // Both remain disabled for "all" mode
+                    break;
+            }
+        }
+
+        // API Status Check
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${SEARCH_API_BASE_URL}/`);
+                const statusElement = document.getElementById('apiStatus');
+                
+                if (response.ok) {
+                    statusElement.textContent = '🟢 Search API Online';
+                    statusElement.className = 'api-status online';
+                } else {
+                    statusElement.textContent = '🔴 Search API Error';
+                    statusElement.className = 'api-status offline';
+                }
+            } catch (error) {
+                const statusElement = document.getElementById('apiStatus');
+                statusElement.textContent = '🔴 Search API Offline';
+                statusElement.className = 'api-status offline';
+            }
+        }
+
+        // Utility Functions
+        function showResponse(elementId, data, isError = false, isLoading = false) {
+            const container = document.getElementById(elementId);
+            container.style.display = 'block';
+            
+            const statusClass = isLoading ? 'response-loading' : (isError ? 'response-error' : 'response-success');
+            const statusIcon = isLoading ? '⏳' : (isError ? '❌' : '✅');
+            const statusText = isLoading ? 'Loading...' : (isError ? 'Error' : 'Success');
+            
+            container.className = `response-container ${statusClass}`;
+            container.innerHTML = `
+                <h3><span class="status-indicator ${isLoading ? 'status-loading' : (isError ? 'status-error' : 'status-success')}"></span>${statusIcon} ${statusText}</h3>
+                <div class="json-response">${typeof data === 'string' ? data : JSON.stringify(data, null, 2)}</div>
+            `;
+        }
+
+        // Cache Management Functions
+        async function getCacheStats() {
+            showResponse('statusResponse', 'Getting cache statistics...', false, true);
+            try {
+                const response = await fetch(`${SEARCH_API_BASE_URL}/search/cache/stats`);
+                const data = await response.json();
+                showResponse('statusResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('statusResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function clearCache() {
+            if (!confirm('Are you sure you want to clear the vector store cache?')) {
+                return;
+            }
+
+            showResponse('statusResponse', 'Clearing cache...', false, true);
+            try {
+                const response = await fetch(`${SEARCH_API_BASE_URL}/search/cache/clear`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                showResponse('statusResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('statusResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        // Context Management Functions
+        async function getUserContexts() {
+            const userId = document.getElementById('userId').value;
+            
+            if (!userId) {
+                showResponse('contextResponse', 'Please enter a user ID', true);
+                return;
+            }
+
+            showResponse('contextResponse', 'Loading user contexts...', false, true);
+            
+            try {
+                const response = await fetch(`${SEARCH_API_BASE_URL}/contexts/user/${userId}`);
+                const data = await response.json();
+                showResponse('contextResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    userContexts = data;
+                    displayContextList(data);
+                }
+            } catch (error) {
+                showResponse('contextResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        function displayContextList(contexts) {
+            const contextListContainer = document.getElementById('contextList');
+            
+            if (!contexts || contexts.length === 0) {
+                contextListContainer.innerHTML = '<p>No contexts found for this user</p>';
+                return;
+            }
+            
+            contextListContainer.innerHTML = `
+                <h3 style="margin-top: 20px; margin-bottom: 15px;">📄 Available Contexts (${contexts.length})</h3>
+                ${contexts.map(context => `
+                    <div class="context-card" onclick="selectContext(${context.context_id}, '${context.doc_id}', '${context.file_name}')">
+                        <div class="context-info">
+                            <h4>${context.file_name}</h4>
+                            <p class="context-meta">
+                                Context ID: ${context.context_id} | Document ID: ${context.doc_id}<br>
+                                Text Length: ${context.text_length} characters | Updated: ${new Date(context.last_updated).toLocaleString()}
+                            </p>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function selectContext(contextId, docId, fileName) {
+            // Remove previous selection
+            document.querySelectorAll('.context-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selection to current card
+            event.currentTarget.classList.add('selected');
+            
+            selectedContextId = contextId;
+            selectedDocId = docId;
+            
+            // Auto-fill the form fields
+            document.getElementById('contextId').value = contextId;
+            document.getElementById('docId').value = docId;
+            
+            showResponse('contextResponse', `Selected context: ${fileName} (Context ID: ${contextId}, Doc ID: ${docId})`, false);
+        }
+
+        // Search Functions
+        async function performSearch() {
+            const userId = document.getElementById('userId').value;
+            const question = document.getElementById('searchQuestion').value;
+            const searchMode = document.querySelector('input[name="searchMode"]:checked').value;
+            
+            if (!userId) {
+                showResponse('searchResponse', 'Please enter a user ID', true);
+                return;
+            }
+            
+            if (!question.trim()) {
+                showResponse('searchResponse', 'Please enter a search question', true);
+                return;
+            }
+
+            // Build search request
+            const searchRequest = {
+                question: question.trim(),
+                user_id: parseInt(userId)
+            };
+
+            // Add specific IDs based on search mode
+            if (searchMode === 'document') {
+                const docId = document.getElementById('docId').value;
+                if (!docId) {
+                    showResponse('searchResponse', 'Please enter a document ID for document search', true);
+                    return;
+                }
+                searchRequest.doc_id = docId;
+            } else if (searchMode === 'context') {
+                const contextId = document.getElementById('contextId').value;
+                if (!contextId) {
+                    showResponse('searchResponse', 'Please enter a context ID for context search', true);
+                    return;
+                }
+                searchRequest.context_id = parseInt(contextId);
+            }
+
+            showResponse('searchResponse', 'Performing vector search...', false, true);
+            
+            try {
+                const response = await fetch(`${SEARCH_API_BASE_URL}/search`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(searchRequest)
+                });
+
+                const data = await response.json();
+                showResponse('searchResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    displaySearchResults(data, question);
+                }
+            } catch (error) {
+                showResponse('searchResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        function displaySearchResults(results, question) {
+            const searchResultsContainer = document.getElementById('searchResults');
+            
+            if (!results || results.length === 0) {
+                searchResultsContainer.innerHTML = '<p>No search results found</p>';
+                return;
+            }
+            
+            searchResultsContainer.innerHTML = `
+                <h3 style="margin-top: 20px; margin-bottom: 15px;">🎯 Search Results for: "${question}" (${results.length} results)</h3>
+                ${results.map((result, index) => `
+                    <div class="search-result">
+                        <h4>Result ${index + 1}</h4>
+                        <div class="search-result-content">${result.page_content}</div>
+                        <div class="search-result-metadata">
+                            ${Object.entries(result.metadata).map(([key, value]) => `${key}: ${value}`).join(' | ')}
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function clearSearchResults() {
+            document.getElementById('searchResults').innerHTML = '';
+            document.getElementById('searchResponse').style.display = 'none';
+            document.getElementById('searchQuestion').value = '';
+        }
+
+        function setSampleQuestion(question) {
+            document.getElementById('searchQuestion').value = question;
+        }
+    </script>
+</body>
+</html>

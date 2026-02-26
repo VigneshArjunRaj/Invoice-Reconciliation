@@ -1,0 +1,40 @@
+INFO:httpx:HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:agents.ocr_ingestion_agent:Total Tokens: 2034 1753348664.609505
+INFO:agents.ocr_ingestion_agent:Prompt Tokens: 1714
+INFO:agents.ocr_ingestion_agent:Completion Tokens: 320
+INFO:agents.ocr_ingestion_agent:Total Cost (USD): $0.0002994
+INFO:httpx:HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:agents.ocr_ingestion_agent:Total Tokens: 1125
+INFO:agents.ocr_ingestion_agent:Prompt Tokens: 755
+INFO:agents.ocr_ingestion_agent:Completion Tokens: 370
+INFO:agents.ocr_ingestion_agent:Total Cost (USD): $0.0002235 
+INFO:httpx:HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:agents.ocr_ingestion_agent:Total Tokens: 1532
+INFO:agents.ocr_ingestion_agent:Prompt Tokens: 748
+INFO:agents.ocr_ingestion_agent:Completion Tokens: 784
+INFO:agents.ocr_ingestion_agent:Total Cost (USD): $0.0003884 
+INFO:httpx:HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:agents.ocr_ingestion_agent:Total Tokens: 2098 1753350044.4477713
+INFO:agents.ocr_ingestion_agent:Prompt Tokens: 1714
+INFO:agents.ocr_ingestion_agent:Completion Tokens: 384
+INFO:agents.ocr_ingestion_agent:Total Cost (USD): $0.000325
+INFO:httpx:HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:agents.ocr_ingestion_agent:Total Tokens: 1634
+INFO:agents.ocr_ingestion_agent:Prompt Tokens: 824
+INFO:agents.ocr_ingestion_agent:Completion Tokens: 810
+INFO:agents.ocr_ingestion_agent:Total Cost (USD): $0.0004064 
+ERROR:api_user:Database stats error: no such table: users
+ERROR:api_user:Database stats error: no such table: users
+ERROR:api_user:Database stats error: no such table: users
+ERROR:api_user:Database stats error: no such table: users
+INFO:api_user:Database initialized successfully
+INFO:api_user:Database initialized successfully
+INFO:api_user:Database initialized successfully
+INFO:httpx:HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:agents.ocr_ingestion_agent:Total Tokens: 2027 1753429577.14192
+INFO:agents.ocr_ingestion_agent:Prompt Tokens: 1682
+INFO:agents.ocr_ingestion_agent:Completion Tokens: 345
+INFO:agents.ocr_ingestion_agent:Total Cost (USD): $0.00030619999999999996
+INFO:api_user:Database initialized successfully
+INFO:api_user:Database initialized successfully
+INFO:api_user:Database initialized successfully

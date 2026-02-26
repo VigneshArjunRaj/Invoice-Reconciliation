@@ -1,0 +1,1921 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Document Processing API - Step 1",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/": {
+            "get": {
+                "summary": "Root",
+                "description": "Root endpoint",
+                "operationId": "root__get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/": {
+            "get": {
+                "summary": "Get All Users",
+                "description": "Get all users",
+                "operationId": "get_all_users_users__get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/UserResponse"
+                                    },
+                                    "type": "array",
+                                    "title": "Response Get All Users Users  Get"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "summary": "Create User",
+                "description": "Create a new user",
+                "operationId": "create_user_users__post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{user_id}": {
+            "get": {
+                "summary": "Get User",
+                "description": "Get user by ID",
+                "operationId": "get_user_users__user_id__get",
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "title": "User Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/login": {
+            "post": {
+                "summary": "Login",
+                "description": "Authenticate user login",
+                "operationId": "login_auth_login_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserLogin"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "summary": "Health Check",
+                "description": "Health check endpoint",
+                "operationId": "health_check_health_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/db/stats": {
+            "get": {
+                "summary": "Get Database Stats",
+                "description": "Get database statistics",
+                "operationId": "get_database_stats_db_stats_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/purchase-orders/": {
+            "post": {
+                "summary": "Create Purchase Order",
+                "description": "Create a new purchase order",
+                "operationId": "create_purchase_order_api_v1_purchase_orders__post",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PurchaseOrderCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PurchaseOrderResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "summary": "Get All Purchase Orders",
+                "description": "Get all purchase orders with optional filters",
+                "operationId": "get_all_purchase_orders_api_v1_purchase_orders__get",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Status"
+                        }
+                    },
+                    {
+                        "name": "buyer_name",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Buyer Name"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PurchaseOrderResponse"
+                                    },
+                                    "title": "Response Get All Purchase Orders Api V1 Purchase Orders  Get"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/purchase-orders/{po_id}": {
+            "get": {
+                "summary": "Get Purchase Order",
+                "description": "Get purchase order by ID",
+                "operationId": "get_purchase_order_api_v1_purchase_orders__po_id__get",
+                "parameters": [
+                    {
+                        "name": "po_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "title": "Po Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PurchaseOrderResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "summary": "Update Purchase Order",
+                "description": "Update purchase order",
+                "operationId": "update_purchase_order_api_v1_purchase_orders__po_id__put",
+                "parameters": [
+                    {
+                        "name": "po_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "title": "Po Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PurchaseOrderUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PurchaseOrderResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "summary": "Delete Purchase Order",
+                "description": "Delete purchase order",
+                "operationId": "delete_purchase_order_api_v1_purchase_orders__po_id__delete",
+                "parameters": [
+                    {
+                        "name": "po_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "title": "Po Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/purchase-orders/po-number/{po_number}": {
+            "get": {
+                "summary": "Get Purchase Order By Number",
+                "description": "Get purchase order by PO number",
+                "operationId": "get_purchase_order_by_number_api_v1_purchase_orders_po_number__po_number__get",
+                "parameters": [
+                    {
+                        "name": "po_number",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Po Number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PurchaseOrderResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/purchase-orders/bulk-create/": {
+            "post": {
+                "summary": "Bulk Create Purchase Orders",
+                "description": "Create multiple purchase orders at once",
+                "operationId": "bulk_create_purchase_orders_api_v1_purchase_orders_bulk_create__post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "items": {
+                                    "$ref": "#/components/schemas/PurchaseOrderCreate"
+                                },
+                                "type": "array",
+                                "title": "Pos"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goods-receipts/": {
+            "post": {
+                "summary": "Create Goods Receipt",
+                "description": "Create a new goods receipt",
+                "operationId": "create_goods_receipt_api_v1_goods_receipts__post",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GoodsReceiptCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GoodsReceiptResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "summary": "Get All Goods Receipts",
+                "description": "Get all goods receipts with optional filters",
+                "operationId": "get_all_goods_receipts_api_v1_goods_receipts__get",
+                "parameters": [
+                    {
+                        "name": "condition",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Condition"
+                        }
+                    },
+                    {
+                        "name": "warehouse",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Warehouse"
+                        }
+                    },
+                    {
+                        "name": "po_ref",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Po Ref"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/GoodsReceiptResponse"
+                                    },
+                                    "title": "Response Get All Goods Receipts Api V1 Goods Receipts  Get"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goods-receipts/{gr_id}": {
+            "get": {
+                "summary": "Get Goods Receipt",
+                "description": "Get goods receipt by ID",
+                "operationId": "get_goods_receipt_api_v1_goods_receipts__gr_id__get",
+                "parameters": [
+                    {
+                        "name": "gr_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "title": "Gr Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GoodsReceiptResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "summary": "Update Goods Receipt",
+                "description": "Update goods receipt",
+                "operationId": "update_goods_receipt_api_v1_goods_receipts__gr_id__put",
+                "parameters": [
+                    {
+                        "name": "gr_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "title": "Gr Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GoodsReceiptUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GoodsReceiptResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "summary": "Delete Goods Receipt",
+                "description": "Delete goods receipt",
+                "operationId": "delete_goods_receipt_api_v1_goods_receipts__gr_id__delete",
+                "parameters": [
+                    {
+                        "name": "gr_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "title": "Gr Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goods-receipts/gr-number/{gr_number}": {
+            "get": {
+                "summary": "Get Goods Receipt By Number",
+                "description": "Get goods receipt by GR number",
+                "operationId": "get_goods_receipt_by_number_api_v1_goods_receipts_gr_number__gr_number__get",
+                "parameters": [
+                    {
+                        "name": "gr_number",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Gr Number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GoodsReceiptResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goods-receipts/po/{po_ref}": {
+            "get": {
+                "summary": "Get Goods Receipts By Po",
+                "description": "Get all goods receipts for a specific purchase order",
+                "operationId": "get_goods_receipts_by_po_api_v1_goods_receipts_po__po_ref__get",
+                "parameters": [
+                    {
+                        "name": "po_ref",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Po Ref"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/GoodsReceiptResponse"
+                                    },
+                                    "title": "Response Get Goods Receipts By Po Api V1 Goods Receipts Po  Po Ref  Get"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goods-receipts/bulk-create/": {
+            "post": {
+                "summary": "Bulk Create Goods Receipts",
+                "description": "Create multiple goods receipts at once",
+                "operationId": "bulk_create_goods_receipts_api_v1_goods_receipts_bulk_create__post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "items": {
+                                    "$ref": "#/components/schemas/GoodsReceiptCreate"
+                                },
+                                "type": "array",
+                                "title": "Grs"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goods-receipts/summary/by-warehouse/": {
+            "get": {
+                "summary": "Get Goods Receipts Summary By Warehouse",
+                "description": "Get goods receipts summary grouped by warehouse",
+                "operationId": "get_goods_receipts_summary_by_warehouse_api_v1_goods_receipts_summary_by_warehouse__get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goods-receipts/summary/by-condition/": {
+            "get": {
+                "summary": "Get Goods Receipts Summary By Condition",
+                "description": "Get goods receipts summary grouped by condition",
+                "operationId": "get_goods_receipts_summary_by_condition_api_v1_goods_receipts_summary_by_condition__get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ocr/extract_text": {
+            "post": {
+                "summary": "Extract Text",
+                "description": "Extract text from uploaded document using OCR and save to database\n\nArgs:\n    uploaded_file: The uploaded file\n    user_id: ID of the user uploading the document\n\nReturns:\n    DocumentResponse with document details and file paths",
+                "operationId": "extract_text_api_v1_ocr_extract_text_post",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Body_extract_text_api_v1_ocr_extract_text_post"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DocumentResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/documents/user/{user_id}": {
+            "get": {
+                "summary": "Get User Documents",
+                "description": "Get all documents for a user",
+                "operationId": "get_user_documents_api_v1_documents_user__user_id__get",
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "title": "User Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/documents/{doc_id}": {
+            "get": {
+                "summary": "Get Document",
+                "description": "Get specific document details",
+                "operationId": "get_document_api_v1_documents__doc_id__get",
+                "parameters": [
+                    {
+                        "name": "doc_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Doc Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/documents/{doc_id}/markdown": {
+            "get": {
+                "summary": "Get Document Markdown",
+                "description": "Get the markdown content of a document",
+                "operationId": "get_document_markdown_api_v1_documents__doc_id__markdown_get",
+                "parameters": [
+                    {
+                        "name": "doc_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Doc Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/search": {
+            "post": {
+                "summary": "Vector Similarity Search",
+                "description": "Retrieve context from documents using vector similarity search with caching\n\nArgs:\n    request: SearchRequest containing question, user_id, and optional doc_id/context_id\n\nReturns:\n    List of relevant document chunks",
+                "operationId": "vector_similarity_search_search_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SearchRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/DocumentResponse"
+                                    },
+                                    "type": "array",
+                                    "title": "Response Vector Similarity Search Search Post"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/contexts/user/{user_id}": {
+            "get": {
+                "summary": "Get User Contexts",
+                "description": "Get all available contexts for a user",
+                "operationId": "get_user_contexts_contexts_user__user_id__get",
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "title": "User Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/search/cache/stats": {
+            "get": {
+                "summary": "Get Cache Stats",
+                "description": "Get cache statistics",
+                "operationId": "get_cache_stats_search_cache_stats_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/search/cache/clear": {
+            "delete": {
+                "summary": "Clear Cache",
+                "description": "Clear the vector store cache",
+                "operationId": "clear_cache_search_cache_clear_delete",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/search/stream": {
+            "post": {
+                "summary": "Stream Search Response",
+                "description": "Stream OpenAI response with retrieved context",
+                "operationId": "stream_search_response_search_stream_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StreamSearchRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/invoice/analyze": {
+            "post": {
+                "summary": "Analyze Invoice Po",
+                "description": "Invoice-PO analysis endpoint with document selection support",
+                "operationId": "analyze_invoice_po_api_v1_invoice_analyze_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "additionalProperties": true,
+                                "type": "object",
+                                "title": "Request Data"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Body_extract_text_api_v1_ocr_extract_text_post": {
+                "properties": {
+                    "uploaded_file": {
+                        "type": "string",
+                        "format": "binary",
+                        "title": "Uploaded File"
+                    },
+                    "user_id": {
+                        "type": "integer",
+                        "title": "User Id"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "uploaded_file",
+                    "user_id"
+                ],
+                "title": "Body_extract_text_api_v1_ocr_extract_text_post"
+            },
+            "DocumentResponse": {
+                "properties": {
+                    "page_content": {
+                        "type": "string",
+                        "title": "Page Content"
+                    },
+                    "metadata": {
+                        "additionalProperties": true,
+                        "type": "object",
+                        "title": "Metadata",
+                        "default": {}
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "page_content"
+                ],
+                "title": "DocumentResponse"
+            },
+            "GRCondition": {
+                "type": "string",
+                "enum": [
+                    "Good",
+                    "Damaged",
+                    "Partial Damage",
+                    "Rejected"
+                ],
+                "title": "GRCondition"
+            },
+            "GoodsReceiptCreate": {
+                "properties": {
+                    "gr_number": {
+                        "type": "string",
+                        "title": "Gr Number"
+                    },
+                    "gr_date": {
+                        "type": "string",
+                        "title": "Gr Date"
+                    },
+                    "po_ref": {
+                        "type": "string",
+                        "title": "Po Ref"
+                    },
+                    "item": {
+                        "type": "string",
+                        "title": "Item"
+                    },
+                    "qty_received": {
+                        "type": "integer",
+                        "title": "Qty Received"
+                    },
+                    "condition": {
+                        "$ref": "#/components/schemas/GRCondition",
+                        "default": "Good"
+                    },
+                    "warehouse": {
+                        "type": "string",
+                        "title": "Warehouse"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "gr_number",
+                    "gr_date",
+                    "po_ref",
+                    "item",
+                    "qty_received",
+                    "warehouse"
+                ],
+                "title": "GoodsReceiptCreate"
+            },
+            "GoodsReceiptResponse": {
+                "properties": {
+                    "gr_id": {
+                        "type": "integer",
+                        "title": "Gr Id"
+                    },
+                    "gr_number": {
+                        "type": "string",
+                        "title": "Gr Number"
+                    },
+                    "gr_date": {
+                        "type": "string",
+                        "title": "Gr Date"
+                    },
+                    "po_ref": {
+                        "type": "string",
+                        "title": "Po Ref"
+                    },
+                    "item": {
+                        "type": "string",
+                        "title": "Item"
+                    },
+                    "qty_received": {
+                        "type": "integer",
+                        "title": "Qty Received"
+                    },
+                    "condition": {
+                        "type": "string",
+                        "title": "Condition"
+                    },
+                    "warehouse": {
+                        "type": "string",
+                        "title": "Warehouse"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "title": "Created At"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "title": "Updated At"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "gr_id",
+                    "gr_number",
+                    "gr_date",
+                    "po_ref",
+                    "item",
+                    "qty_received",
+                    "condition",
+                    "warehouse",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "GoodsReceiptResponse"
+            },
+            "GoodsReceiptUpdate": {
+                "properties": {
+                    "gr_date": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Gr Date"
+                    },
+                    "po_ref": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Po Ref"
+                    },
+                    "item": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Item"
+                    },
+                    "qty_received": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Qty Received"
+                    },
+                    "condition": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/GRCondition"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "warehouse": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Warehouse"
+                    }
+                },
+                "type": "object",
+                "title": "GoodsReceiptUpdate"
+            },
+            "HTTPValidationError": {
+                "properties": {
+                    "detail": {
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        },
+                        "type": "array",
+                        "title": "Detail"
+                    }
+                },
+                "type": "object",
+                "title": "HTTPValidationError"
+            },
+            "POStatus": {
+                "type": "string",
+                "enum": [
+                    "Open",
+                    "Delivered",
+                    "Partially Delivered",
+                    "Cancelled"
+                ],
+                "title": "POStatus"
+            },
+            "PurchaseOrderCreate": {
+                "properties": {
+                    "po_number": {
+                        "type": "string",
+                        "title": "Po Number"
+                    },
+                    "date": {
+                        "type": "string",
+                        "title": "Date"
+                    },
+                    "buyer_name": {
+                        "type": "string",
+                        "title": "Buyer Name"
+                    },
+                    "seller_name": {
+                        "type": "string",
+                        "title": "Seller Name"
+                    },
+                    "item_code": {
+                        "type": "string",
+                        "title": "Item Code"
+                    },
+                    "description": {
+                        "type": "string",
+                        "title": "Description"
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "title": "Quantity"
+                    },
+                    "unit_price": {
+                        "type": "number",
+                        "title": "Unit Price"
+                    },
+                    "delivery_date": {
+                        "type": "string",
+                        "title": "Delivery Date"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/POStatus",
+                        "default": "Open"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "po_number",
+                    "date",
+                    "buyer_name",
+                    "seller_name",
+                    "item_code",
+                    "description",
+                    "quantity",
+                    "unit_price",
+                    "delivery_date"
+                ],
+                "title": "PurchaseOrderCreate"
+            },
+            "PurchaseOrderResponse": {
+                "properties": {
+                    "po_id": {
+                        "type": "integer",
+                        "title": "Po Id"
+                    },
+                    "po_number": {
+                        "type": "string",
+                        "title": "Po Number"
+                    },
+                    "date": {
+                        "type": "string",
+                        "title": "Date"
+                    },
+                    "buyer_name": {
+                        "type": "string",
+                        "title": "Buyer Name"
+                    },
+                    "seller_name": {
+                        "type": "string",
+                        "title": "Seller Name"
+                    },
+                    "item_code": {
+                        "type": "string",
+                        "title": "Item Code"
+                    },
+                    "description": {
+                        "type": "string",
+                        "title": "Description"
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "title": "Quantity"
+                    },
+                    "unit_price": {
+                        "type": "number",
+                        "title": "Unit Price"
+                    },
+                    "total": {
+                        "type": "number",
+                        "title": "Total"
+                    },
+                    "delivery_date": {
+                        "type": "string",
+                        "title": "Delivery Date"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "title": "Created At"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "po_id",
+                    "po_number",
+                    "date",
+                    "buyer_name",
+                    "seller_name",
+                    "item_code",
+                    "description",
+                    "quantity",
+                    "unit_price",
+                    "total",
+                    "delivery_date",
+                    "status",
+                    "created_at"
+                ],
+                "title": "PurchaseOrderResponse"
+            },
+            "PurchaseOrderUpdate": {
+                "properties": {
+                    "date": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Date"
+                    },
+                    "buyer_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Buyer Name"
+                    },
+                    "seller_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Seller Name"
+                    },
+                    "item_code": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Item Code"
+                    },
+                    "description": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Description"
+                    },
+                    "quantity": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Quantity"
+                    },
+                    "unit_price": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Unit Price"
+                    },
+                    "delivery_date": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Delivery Date"
+                    },
+                    "status": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/POStatus"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "type": "object",
+                "title": "PurchaseOrderUpdate"
+            },
+            "SearchRequest": {
+                "properties": {
+                    "question": {
+                        "type": "string",
+                        "title": "Question"
+                    },
+                    "user_id": {
+                        "type": "integer",
+                        "title": "User Id"
+                    },
+                    "doc_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Doc Id"
+                    },
+                    "context_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Context Id"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "question",
+                    "user_id"
+                ],
+                "title": "SearchRequest"
+            },
+            "StreamSearchRequest": {
+                "properties": {
+                    "question": {
+                        "type": "string",
+                        "title": "Question"
+                    },
+                    "user_id": {
+                        "type": "integer",
+                        "title": "User Id"
+                    },
+                    "doc_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Doc Id"
+                    },
+                    "context_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Context Id"
+                    },
+                    "stream": {
+                        "type": "boolean",
+                        "title": "Stream",
+                        "default": true
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "question",
+                    "user_id"
+                ],
+                "title": "StreamSearchRequest"
+            },
+            "UserCreate": {
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "title": "Username"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "title": "Email"
+                    },
+                    "password": {
+                        "type": "string",
+                        "title": "Password"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "username",
+                    "email",
+                    "password"
+                ],
+                "title": "UserCreate"
+            },
+            "UserLogin": {
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "title": "Username"
+                    },
+                    "password": {
+                        "type": "string",
+                        "title": "Password"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "username",
+                    "password"
+                ],
+                "title": "UserLogin"
+            },
+            "UserResponse": {
+                "properties": {
+                    "user_id": {
+                        "type": "integer",
+                        "title": "User Id"
+                    },
+                    "username": {
+                        "type": "string",
+                        "title": "Username"
+                    },
+                    "email": {
+                        "type": "string",
+                        "title": "Email"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "title": "Created At"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "user_id",
+                    "username",
+                    "email",
+                    "created_at"
+                ],
+                "title": "UserResponse"
+            },
+            "ValidationError": {
+                "properties": {
+                    "loc": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Location"
+                    },
+                    "msg": {
+                        "type": "string",
+                        "title": "Message"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Error Type"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "loc",
+                    "msg",
+                    "type"
+                ],
+                "title": "ValidationError"
+            }
+        }
+    }
+}

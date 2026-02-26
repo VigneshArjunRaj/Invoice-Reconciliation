@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Analysis Platform</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+
+    </style>
+    <link rel="stylesheet" href="css/threeway.css" type="text/css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">📊</div>
+                    <span>Invoice Analysis</span>
+                </div>
+                <div class="status-badge" id="apiStatus">
+                    <div class="spinner"></div>
+                    Checking...
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <!-- User Configuration -->
+                <div class="section">
+                    <div class="section-title">Configuration</div>
+                    <div class="form-group">
+                        <label class="form-label">User ID</label>
+                        <input type="number" class="form-input" id="analysisUserId" placeholder="Enter user ID" value="1">
+                    </div>
+                    <button class="btn btn-secondary btn-full" onclick="loadUserDocumentsForAnalysis()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                        </svg>
+                        Load Documents
+                    </button>
+                </div>
+
+                <!-- Input Method -->
+                <div class="section">
+                    <div class="section-title">Input Method</div>
+                    <div class="mode-toggle">
+                        <button class="mode-option active" data-mode="document" onclick="setInputMode('document')">
+                            Document
+                        </button>
+                        <button class="mode-option" data-mode="manual" onclick="setInputMode('manual')">
+                            Manual
+                        </button>
+                    </div>
+
+                    <!-- Document Selector -->
+                    <div class="document-selector" id="documentSelector">
+                        <div class="document-selector-header">Select Document</div>
+                        <div class="document-list" id="documentList">
+                            <div class="no-documents">
+                                Click "Load Documents" to view files
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Input -->
+                    <div class="form-group" id="manualInputGroup" style="display: none;">
+                        <label class="form-label">Invoice Text</label>
+                        <textarea 
+                            class="textarea-large"
+                            id="invoiceText"
+                            placeholder="Paste invoice text here..."
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Analysis Action -->
+                <div class="section">
+                    <button class="btn btn-primary btn-full" onclick="analyzeInvoice()" id="analyzeButton">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="21 21l-4.35-4.35"></path>
+                        </svg>
+                        Analyze Invoice
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="main-header">
+                <div class="main-title">Invoice Analysis Platform</div>
+                <div class="main-subtitle">AI-powered three-way matching and verification</div>
+            </div>
+
+            <div class="content-area" id="resultsContainer">
+                <div class="welcome-state">
+                    <div class="welcome-icon">🎯</div>
+                    <h2 class="welcome-title">Welcome to Invoice Analysis</h2>
+                    <p class="welcome-description">
+                        Perform comprehensive three-way matching between invoices, purchase orders, and goods receipts.
+                    </p>
+                    <div class="feature-grid">
+                        <div class="feature-item">
+                            <div class="feature-icon">📄</div>
+                            <span>Document Analysis</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">🔍</div>
+                            <span>Three-way Matching</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">⚡</div>
+                            <span>Real-time Results</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">🛡️</div>
+                            <span>Risk Assessment</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:9000';
+        let userDocuments = [];
+        let selectedDocument = null;
+        let inputMode = 'document';
+        let rawResponseData = null;
+        let currentView = 'formatted';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkApiStatus();
+            setInterval(checkApiStatus, 30000);
+        });
+
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/`);
+                const status = document.getElementById('apiStatus');
+                
+                if (response.ok) {
+                    status.innerHTML = `
+                        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                        </svg>
+                        Online
+                    `;
+                    status.className = 'status-badge online';
+                } else {
+                    throw new Error('API Error');
+                }
+            } catch {
+                const status = document.getElementById('apiStatus');
+                status.innerHTML = `
+                    <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                    </svg>
+                    Offline
+                `;
+                status.className = 'status-badge offline';
+            }
+        }
+
+        function setInputMode(mode) {
+            inputMode = mode;
+            
+            document.querySelectorAll('.mode-option').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                }
+            });
+
+            const documentSelector = document.getElementById('documentSelector');
+            const manualInputGroup = document.getElementById('manualInputGroup');
+
+            if (mode === 'document') {
+                documentSelector.style.display = 'block';
+                manualInputGroup.style.display = 'none';
+            } else {
+                documentSelector.style.display = 'none';
+                manualInputGroup.style.display = 'block';
+            }
+        }
+
+        function setViewMode(mode) {
+            currentView = mode;
+            
+            document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.view === mode) {
+                    btn.classList.add('active');
+                }
+            });
+
+            const formattedView = document.querySelector('.formatted-view');
+            const rawJsonView = document.querySelector('.raw-json-container');
+
+            if (mode === 'formatted') {
+                formattedView.style.display = 'block';
+                rawJsonView.style.display = 'none';
+            } else {
+                formattedView.style.display = 'none';
+                rawJsonView.style.display = 'block';
+            }
+        }
+
+        async function loadUserDocumentsForAnalysis() {
+            const userId = document.getElementById('analysisUserId').value.trim();
+            if (!userId) {
+                showNotification('Please enter a user ID', 'error');
+                return;
+            }
+
+            try {
+                const resp = await fetch(`${API_BASE_URL}/contexts/user/${userId}`);
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    showNotification(data.detail || 'Failed to load documents', 'error');
+                    return;
+                }
+
+                userDocuments = data;
+                displayDocumentsForAnalysis(data);
+                showNotification(`Loaded ${data.length} documents`, 'success');
+            } catch (err) {
+                console.error(err);
+                showNotification('Connection error', 'error');
+            }
+        }
+
+        function displayDocumentsForAnalysis(documents) {
+            const documentList = document.getElementById('documentList');
+            
+            if (!documents || documents.length === 0) {
+                documentList.innerHTML = '<div class="no-documents">No documents found</div>';
+                return;
+            }
+            
+            documentList.innerHTML = documents.map(doc => `
+                <div class="document-item" onclick="selectDocumentForAnalysis('${doc.doc_id}', ${doc.context_id}, '${doc.file_name}')">
+                    <div class="document-item-title">${doc.file_name}</div>
+                    <div class="document-item-meta">
+                        ID: ${doc.doc_id} • ${doc.text_length || 'N/A'} chars<br>
+                        ${new Date(doc.last_updated).toLocaleDateString()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectDocumentForAnalysis(docId, contextId, fileName) {
+            document.querySelectorAll('.document-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            event.currentTarget.classList.add('selected');
+            
+            selectedDocument = {
+                doc_id: docId,
+                context_id: contextId,
+                file_name: fileName
+            };
+            
+            showNotification(`Selected: ${fileName}`, 'success');
+        }
+
+        async function copyJsonToClipboard() {
+            if (!rawResponseData) return;
+            
+            try {
+                await navigator.clipboard.writeText(JSON.stringify(rawResponseData, null, 2));
+                showNotification('JSON copied!', 'success');
+            } catch (err) {
+                showNotification('Failed to copy', 'error');
+            }
+        }
+
+        function syntaxHighlight(json) {
+            if (typeof json !== 'string') {
+                json = JSON.stringify(json, null, 2);
+            }
+            
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'json-null';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        async function analyzeInvoice() {
+            const userId = document.getElementById('analysisUserId').value;
+            if (!userId) {
+                showNotification('Please enter a user ID', 'error');
+                return;
+            }
+
+            let requestData = {
+                user_id: parseInt(userId),
+                input_mode: inputMode,
+                stream_response: false
+            };
+
+            if (inputMode === 'manual') {
+                const invoiceText = document.getElementById('invoiceText').value.trim();
+                if (!invoiceText) {
+                    showNotification('Please enter invoice text', 'error');
+                    return;
+                }
+                requestData.invoice_text = invoiceText;
+            } else {
+                if (!selectedDocument) {
+                    showNotification('Please select a document', 'error');
+                    return;
+                }
+                requestData.doc_id = selectedDocument.doc_id;
+                requestData.context_id = selectedDocument.context_id;
+            }
+
+            const analyzeButton = document.getElementById('analyzeButton');
+            const originalButtonContent = analyzeButton.innerHTML;
+            
+            analyzeButton.disabled = true;
+            analyzeButton.innerHTML = '<div class="spinner"></div> Analyzing...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/invoice/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+                rawResponseData = data;
+
+                if (response.ok) {
+                    displayAnalysisResults(data);
+                    showNotification('Analysis completed', 'success');
+                } else {
+                    showNotification(data.detail || 'Analysis failed', 'error');
+                    displayAnalysisError(data.detail || 'Analysis failed');
+                }
+            } catch (error) {
+                showNotification('Connection error', 'error');
+                displayAnalysisError(`Connection error: ${error.message}`);
+            } finally {
+                analyzeButton.disabled = false;
+                analyzeButton.innerHTML = originalButtonContent;
+            }
+        }
+
+function displayAnalysisResults(data) {
+    const resultsContainer = document.getElementById('resultsContainer');
+
+    let analysisData;
+    if (data.analysis) {
+        analysisData = data.analysis;
+    } else {
+        analysisData = data;
+    }
+
+    if (!analysisData) {
+        displayAnalysisError('Failed to parse analysis results');
+        return;
+    }
+
+    // Extract all necessary data
+    const threeWayMatch = analysisData.three_way_match_results || {};
+    const invoiceVsPo = threeWayMatch.invoice_vs_po || {};
+    const invoiceVsGr = threeWayMatch.invoice_vs_gr || {};
+    const poVsGr = threeWayMatch.po_vs_gr || {};
+    const poMatching = analysisData.po_matching_results || {};
+    const invoiceDetails = analysisData.invoice_details || {};
+    const grAnalysis = analysisData.goods_receipt_analysis || {};
+    const financialImpact = analysisData.financial_impact || {};
+
+    // Calculate matches
+    const invoicePoQuantityMatch = poMatching.quantity_match;
+    const invoicePoAmountMatch = poMatching.total_amount_match;
+    const invoicePoOverallMatch = invoicePoQuantityMatch && invoicePoAmountMatch;
+    const invoiceGrMatch = Math.abs(invoiceVsGr.discrepancy || 0) === 0;
+    const overallMatch = invoicePoOverallMatch && invoiceGrMatch;
+
+    // Extract quantities and amounts
+    const invoiceQuantity = analysisData.invoice_quantity || 0;
+    const poQuantity = analysisData.purchase_order_quantity || 0;
+    const grQuantity = analysisData.goods_receipts_quantity || 0;
+    const invoiceAmount = analysisData.invoice_amount || 0;
+    const poAmount = analysisData.purchase_order_amount || 0;
+    const grAmount = analysisData.goods_reciepts_amount || 0;
+
+    const getRiskColor = (risk) => {
+        switch(risk?.toUpperCase()) {
+            case 'LOW': return 'success';
+            case 'MEDIUM': return 'warning';
+            case 'HIGH': return 'error';
+            default: return 'warning';
+        }
+    };
+
+    const getRecommendationColor = (recommendation) => {
+        switch(recommendation?.toUpperCase()) {
+            case 'APPROVE': return 'success';
+            case 'APPROVE_WITH_ADJUSTMENTS': return 'warning';
+            case 'HOLD_FOR_REVIEW': return 'warning';
+            case 'REJECT': return 'error';
+            default: return 'warning';
+        }
+    };
+
+    const resultsHTML = `
+        <div class="analysis-container">
+            <div class="analysis-header">
+                <div class="analysis-title">
+                    ${overallMatch ? '✅ Analysis Complete - Match Found' : '⚠️ Discrepancies Detected'}
+                </div>
+                <div class="analysis-subtitle">
+                    Three-way matching results for Invoice ${invoiceDetails.invoice_number || 'N/A'}
+                </div>
+                <div class="status-badges">
+                    <div class="risk-badge risk-${analysisData.risk_assessment?.toLowerCase() || 'unknown'}">
+                        Risk: ${analysisData.risk_assessment || 'Unknown'}
+                    </div>
+                    <div class="recommendation-badge rec-${analysisData.recommendation?.toLowerCase().replace('_', '-') || 'unknown'}">
+                        ${analysisData.recommendation|| 'No recommendation'}
+                    </div>
+                </div>
+            </div>
+
+            <div class="view-toggle">
+                <div class="view-toggle-group">
+                    <button class="view-toggle-btn active" data-view="overview" onclick="setViewMode('overview')">
+                        Overview
+                    </button>
+                    <button class="view-toggle-btn" data-view="financial" onclick="setViewMode('financial')">
+                        Financial Impact
+                    </button>
+                    <button class="view-toggle-btn" data-view="discrepancies" onclick="setViewMode('discrepancies')">
+                        Discrepancies
+                    </button>
+                    <button class="view-toggle-btn" data-view="invoice" onclick="setViewMode('invoice')">
+                        Invoice View
+                    </button>
+                    <button class="view-toggle-btn" data-view="details" onclick="setViewMode('details')">
+                        Document Details
+                    </button>
+                    <button class="view-toggle-btn" data-view="raw" onclick="setViewMode('raw')">
+                        Raw JSON
+                    </button>
+                </div>
+            </div>
+
+            <!-- Overview Tab -->
+            <div class="view-content overview-view active">
+                <div class="analysis-grid">
+                    <!-- Invoice vs PO -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-icon ${invoicePoOverallMatch ? 'success' : 'error'}">
+                                ${invoicePoOverallMatch ? '✅' : '❌'}
+                            </div>
+                            <div class="card-title">Invoice vs PO</div>
+                        </div>
+                        <div class="card-content">
+                            <div class="status-indicator ${invoicePoOverallMatch ? 'success' : 'error'}">
+                                ${invoicePoOverallMatch ? 'Match' : 'Mismatch'}
+                            </div>
+                            
+                            <div class="comparison-box">
+                                <div class="comparison-row">
+                                    <span>Invoice Qty:</span>
+                                    <strong>${invoiceQuantity}</strong>
+                                </div>
+                                <div class="comparison-row">
+                                    <span>PO Qty:</span>
+                                    <strong>${poQuantity}</strong>
+                                </div>
+                                <div class="match-indicator ${poMatching.quantity_match ? 'success' : 'error'}">
+                                    ${poMatching.quantity_match ? '✓ Quantity Match' : '✗ Quantity Mismatch'}
+                                </div>
+                            </div>
+
+                            <div class="comparison-box">
+                                <div class="comparison-row">
+                                    <span>Invoice:</span>
+                                    <strong>${invoiceDetails.currency || ''}${invoiceAmount.toLocaleString()}</strong>
+                                </div>
+                                <div class="comparison-row">
+                                    <span>PO:</span>
+                                    <strong>${invoiceDetails.currency || ''}${poAmount.toLocaleString()}</strong>
+                                </div>
+                                <div class="match-indicator ${poMatching.total_amount_match ? 'success' : 'error'}">
+                                    ${poMatching.total_amount_match ? '✓ Amount Match' : '✗ Amount Mismatch'}
+                                </div>
+                            </div>
+
+                            <div class="verification-checklist">
+                                <div class="check-item ${poMatching.po_exists ? 'success' : 'error'}">
+                                    ${poMatching.po_exists ? '✓' : '✗'} PO Exists
+                                </div>
+                                <div class="check-item ${poMatching.vendor_match ? 'success' : 'error'}">
+                                    ${poMatching.vendor_match ? '✓' : '✗'} Vendor Match
+                                </div>
+                                <div class="check-item ${poMatching.item_code_match ? 'success' : 'error'}">
+                                    ${poMatching.item_code_match ? '✓' : '✗'} Item Code Match
+                                </div>
+                                <div class="check-item ${poMatching.unit_price_match ? 'success' : 'error'}">
+                                    ${poMatching.unit_price_match ? '✓' : '✗'} Unit Price Match
+                                </div>
+                                <div class="check-item ${poMatching.date_valid ? 'success' : 'error'}">
+                                    ${poMatching.date_valid ? '✓' : '✗'} Date Valid
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Invoice vs GR -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-icon ${invoiceGrMatch ? 'success' : 'error'}">
+                                ${invoiceGrMatch ? '✅' : '❌'}
+                            </div>
+                            <div class="card-title">Invoice vs GR</div>
+                        </div>
+                        <div class="card-content">
+                            <div class="status-indicator ${invoiceGrMatch ? 'success' : 'error'}">
+                                ${invoiceGrMatch ? 'Match' : 'Mismatch'}
+                            </div>
+                            
+                            <div class="comparison-box">
+                                <div class="comparison-row">
+                                    <span>Invoice Qty:</span>
+                                    <strong>${invoiceQuantity}</strong>
+                                </div>
+                                <div class="comparison-row">
+                                    <span>Received Qty:</span>
+                                    <strong>${grQuantity}</strong>
+                                </div>
+                                <div class="match-indicator ${invoiceGrMatch ? 'success' : 'error'}">
+                                    ${invoiceGrMatch ? '✓ Quantity Match' : `✗ Discrepancy: ${invoiceVsGr.discrepancy || 0} units`}
+                                </div>
+                            </div>
+
+                            <div class="gr-status">
+                                <div class="status-row">
+                                    <span>Delivery Status:</span>
+                                    <strong>${grAnalysis.delivery_status || 'Unknown'}</strong>
+                                </div>
+                                <div class="status-row">
+                                    <span>Condition:</span>
+                                    <strong>${grAnalysis.condition_summary?.good_percentage || 0}% Good</strong>
+                                </div>
+                                <div class="status-row">
+                                    <span>Warehouse:</span>
+                                    <strong>${grAnalysis.warehouse || 'N/A'}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PO vs GR -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-icon ${poVsGr.delivery_complete ? 'success' : 'warning'}">
+                                ${poVsGr.delivery_complete ? '✅' : '⚠️'}
+                            </div>
+                            <div class="card-title">PO vs GR</div>
+                        </div>
+                        <div class="card-content">
+                            <div class="status-indicator ${poVsGr.delivery_complete ? 'success' : 'warning'}">
+                                ${poVsGr.status || grAnalysis.delivery_status || 'Partial'}
+                            </div>
+                            
+                            <div class="comparison-box">
+                                <div class="comparison-row">
+                                    <span>Ordered:</span>
+                                    <strong>${poVsGr.ordered_quantity || poQuantity}</strong>
+                                </div>
+                                <div class="comparison-row">
+                                    <span>Received:</span>
+                                    <strong>${poVsGr.received_quantity || grQuantity}</strong>
+                                </div>
+                                <div class="match-indicator ${poVsGr.delivery_complete ? 'success' : 'warning'}">
+                                    ${poVsGr.delivery_complete ? '✓ Complete Delivery' : '⚠️ Incomplete Delivery'}
+                                </div>
+                            </div>
+
+                            <div class="condition-summary">
+                                <div class="condition-row">
+                                    <span>Good Items:</span>
+                                    <strong>${grAnalysis.condition_summary?.good || grAnalysis.good_qty_received || 0}</strong>
+                                </div>
+                                <div class="condition-row">
+                                    <span>Damaged Items:</span>
+                                    <strong>${grAnalysis.condition_summary?.damaged || grAnalysis.damaged_qty_received || 0}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Risk Assessment -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-icon ${getRiskColor(analysisData.risk_assessment)}">
+                                ${analysisData.risk_assessment === 'LOW' ? '🟢' : 
+                                  analysisData.risk_assessment === 'MEDIUM' ? '🟡' : '🔴'}
+                            </div>
+                            <div class="card-title">Risk Assessment</div>
+                        </div>
+                        <div class="card-content">
+                            <div class="status-indicator ${getRiskColor(analysisData.risk_assessment)}">
+                                ${analysisData.risk_assessment || 'N/A'} Risk
+                            </div>
+                            <div class="risk-details">
+                                <div class="recommended-actions">
+                                    <strong>Overpayment Risk:</strong>
+                                    <div class="action-item">${financialImpact.overpayment_risk || 'Unknown'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendation -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-icon ${getRecommendationColor(analysisData.recommendation)}">
+                                ${analysisData.recommendation === 'APPROVE' ? '👍' : 
+                                  analysisData.recommendation === 'APPROVE_WITH_ADJUSTMENTS' ? '⚙️' :
+                                  analysisData.recommendation === 'HOLD_FOR_REVIEW' ? '⏸️' : '👎'}
+                            </div>
+                            <div class="card-title">Recommendation</div>
+                        </div>
+                        <div class="card-content">
+                            <div class="status-indicator ${getRecommendationColor(analysisData.recommendation)}">
+                                ${analysisData.recommendation|| 'N/A'}
+                            </div>
+                            <div class="recommended-actions">
+                                <strong>Recommended Actions:</strong>
+                                <div class="action-item">${analysisData.recommended_actions|| 'See detailed findings'}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Findings -->
+                <div class="findings-section">
+                    <h3>Detailed Findings</h3>
+                    <div class="findings-list">
+                        ${Array.isArray(analysisData.detailed_findings) ? 
+                            analysisData.detailed_findings.map((finding, index) => `
+                                <div class="finding-item">
+                                    <span class="finding-number">${index + 1}</span>
+                                    <span class="finding-text">${finding}</span>
+                                </div>
+                            `).join('') : 
+                            '<div class="finding-item"><span class="finding-text">No detailed findings available.</span></div>'
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Impact Tab -->
+            <div class="view-content financial-view">
+                <h3>Financial Impact Analysis</h3>
+                <div class="financial-grid">
+                    <div class="financial-card">
+                        <h4>Amount Comparison</h4>
+                        <div class="amount-row">
+                            <span>Expected Amount (PO):</span>
+                            <span class="amount">${financialImpact.expected_amount?.toLocaleString() || poAmount.toLocaleString()} ${invoiceDetails.currency || ''}</span>
+                        </div>
+                        <div class="amount-row">
+                            <span>Invoice Amount:</span>
+                            <span class="amount">${financialImpact.invoice_amount?.toLocaleString() || invoiceAmount.toLocaleString()} ${invoiceDetails.currency || ''}</span>
+                        </div>
+                        <div class="amount-row">
+                            <span>GR Amount:</span>
+                            <span class="amount">${grAmount.toLocaleString()} ${invoiceDetails.currency || ''}</span>
+                        </div>
+                        <div class="amount-row variance">
+                            <span>Variance:</span>
+                            <span class="amount">${((financialImpact.expected_amount || poAmount) - (financialImpact.invoice_amount || invoiceAmount)).toLocaleString()} ${invoiceDetails.currency || ''}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="financial-card">
+                        <h4>Risk Assessment</h4>
+                        <div class="risk-details">
+                            <p><strong>Overpayment Risk:</strong> 
+                                <span class="risk-level risk-${financialImpact.overpayment_risk?.toLowerCase() || 'unknown'}">
+                                    ${financialImpact.overpayment_risk || 'Unknown'}
+                                </span>
+                            </p>
+                            <p><strong>Notes:</strong> ${financialImpact.notes || 'No additional notes'}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Discrepancies Tab -->
+            <div class="view-content discrepancies-view">
+                <h2>Discrepancy Analysis</h2>
+                
+                <div class="discrepancy-section">
+                    <h4>Invoice vs Purchase Order</h4>
+                    <div class="discrepancy-card">
+                        <p><strong>Quantity Discrepancy:</strong> ${invoiceVsPo.quantity_discrepancy || 0} units</p>
+                        <p><strong>Amount Discrepancy:</strong> ${(invoiceVsPo.amount_discrepancy || 0).toLocaleString()} ${invoiceDetails.currency || ''}</p>
+                        <p><strong>Reason:</strong> ${invoiceVsPo.discrepancy_reason || 'No reason provided'}</p>
+                    </div>
+                </div>
+
+                <div class="discrepancy-section">
+                    <h4>Invoice vs Goods Receipt</h4>
+                    <div class="discrepancy-card">
+                        <p><strong>Quantity Received:</strong> ${invoiceVsGr.quantity_received || grQuantity} units</p>
+                        <p><strong>Quantity in Invoice:</strong> ${invoiceVsGr.quantity_in_invoice || invoiceQuantity} units</p>
+                        <p><strong>Discrepancy:</strong> ${invoiceVsGr.discrepancy || 0} units</p>
+                        <p><strong>Reason:</strong> ${invoiceVsGr.discrepancy_reason || 'No reason provided'}</p>
+                    </div>
+                </div>
+
+                <div class="discrepancy-section">
+                    <h4>Purchase Order vs Goods Receipt</h4>
+                    <div class="discrepancy-card">
+                        <p><strong>Ordered Quantity:</strong> ${poVsGr.ordered_quantity || poQuantity} units</p>
+                        <p><strong>Received Quantity:</strong> ${poVsGr.received_quantity || grQuantity} units</p>
+                        <p><strong>Status:</strong> ${poVsGr.status || grAnalysis.delivery_status || 'Unknown'}</p>
+                        <p><strong>Condition:</strong> ${threeWayMatch.condition || 'No condition reported'}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoice View Tab -->
+            <div class="view-content invoice-view">
+                <h3>Invoice Document</h3>
+                <div class="invoice-display">
+                    <pre class="invoice-text">${data.invoice_text || 'Invoice text not available'}</pre>
+                </div>
+            </div>
+
+            <!-- Document Details Tab -->
+            <div class="view-content details-view">
+                <h3>Document Details</h3>
+                
+                <div class="details-grid">
+                    <!-- Invoice Details -->
+                    <div class="detail-card">
+                        <h4>Invoice Details</h4>
+                        <div class="detail-content">
+                            <p><strong>Invoice Number:</strong> ${invoiceDetails.invoice_number || 'N/A'}</p>
+                            <p><strong>Invoice Date:</strong> ${invoiceDetails.invoice_date || 'N/A'}</p>
+                            <p><strong>Vendor:</strong> ${invoiceDetails.vendor || 'N/A'}</p>
+                            <p><strong>Buyer:</strong> ${invoiceDetails.buyer || 'N/A'}</p>
+                            <p><strong>Currency:</strong> ${invoiceDetails.currency || 'N/A'}</p>
+                            <p><strong>Total Amount:</strong> ${(invoiceDetails.total_amount || invoiceAmount).toLocaleString()} ${invoiceDetails.currency || ''}</p>
+                            <p><strong>Subtotal:</strong> ${(invoiceDetails.subtotal || 0).toLocaleString()} ${invoiceDetails.currency || ''}</p>
+                            <p><strong>VAT:</strong> ${(invoiceDetails.vat || 0).toLocaleString()} ${invoiceDetails.currency || ''}</p>
+                        </div>
+                        
+                        <h5>Line Items</h5>
+                        <div class="line-items">
+                            ${invoiceDetails.line_items?.map(item => `
+                                <div class="line-item">
+                                    <p><strong>Item:</strong> ${item.item_code} - ${item.description}</p>
+                                    <p><strong>Quantity:</strong> ${item.quantity} @ ${item.unit_price} = ${item.subtotal}</p>
+                                </div>
+                            `).join('') || '<p>No line items available</p>'}
+                        </div>
+                    </div>
+
+                    <!-- Purchase Order Details -->
+                    <div class="detail-card">
+                        <h4>Purchase Order Details</h4>
+                        <div class="detail-content">
+                            <p><strong>PO Number:</strong> ${invoiceDetails.po_number || 'N/A'}</p>
+                            <p><strong>PO Date:</strong> ${invoiceDetails.po_date || 'N/A'}</p>
+                            <p><strong>PO Status:</strong> ${poMatching.po_status || 'N/A'}</p>
+                            <p><strong>PO Amount:</strong> ${poAmount.toLocaleString()} ${invoiceDetails.currency || ''}</p>
+                            <p><strong>PO Quantity:</strong> ${poQuantity} units</p>
+                            <p><strong>Amount Within Tolerance:</strong> ${poMatching.amount_within_tolerance ? 'Yes' : 'No'}</p>
+                        </div>
+                    </div>
+
+                    <!-- Goods Receipt Details -->
+                    <div class="detail-card">
+                        <h4>Goods Receipt Details</h4>
+                        <div class="detail-content">
+                            <p><strong>Total Ordered:</strong> ${grAnalysis.total_ordered || poQuantity} units</p>
+                            <p><strong>Total Received:</strong> ${grAnalysis.total_received || grQuantity} units</p>
+                            <p><strong>Good Quantity:</strong> ${grAnalysis.good_qty_received || grAnalysis.condition_summary?.good || 0} units</p>
+                            <p><strong>Damaged Quantity:</strong> ${grAnalysis.damaged_qty_received || grAnalysis.condition_summary?.damaged || 0} units</p>
+                            <p><strong>GR Amount:</strong> ${grAmount.toLocaleString()} ${invoiceDetails.currency || ''}</p>
+                            <p><strong>Warehouse:</strong> ${grAnalysis.warehouse || 'N/A'}</p>
+                            <p><strong>Multiple Receipts:</strong> ${grAnalysis.multiple_receipts ? 'Yes' : 'No'}</p>
+                            <p><strong>Good Percentage:</strong> ${grAnalysis.condition_summary?.good_percentage || 0}%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Raw JSON Tab -->
+            <div class="view-content raw-json-container">
+                <div class="json-display">
+                    <button class="copy-json-btn" onclick="copyJsonToClipboard()">Copy</button>
+                    <div class="json-content">${syntaxHighlight(data)}</div>
+                </div>
+            </div>
+
+            <div class="metadata">
+                Analysis completed at ${new Date(data.timestamp || Date.now()).toLocaleString()} • 
+                User ID: ${data.user_id || 'N/A'} • 
+                Document ID: ${data.doc_id || 'N/A'} • 
+                LLM Calls: ${data.llm_calls_used || 'N/A'} • 
+                Status: ${data.status || 'Completed'}
+            </div>
+        </div>
+    `;
+
+    resultsContainer.innerHTML = resultsHTML;
+}
+
+// View mode switching function
+function setViewMode(mode) {
+    // Remove active class from all buttons
+    document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Hide all view contents
+    document.querySelectorAll('.view-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    
+    // Add active class to clicked button
+    document.querySelector(`[data-view="${mode}"]`).classList.add('active');
+    
+    // Show selected view content
+    const viewClass = mode === 'raw' ? 'raw-json-container' : `${mode}-view`;
+    document.querySelector(`.${viewClass}`).classList.add('active');
+}
+
+// Copy JSON function
+function copyJsonToClipboard() {
+    const jsonContent = document.querySelector('.json-content').textContent;
+    navigator.clipboard.writeText(jsonContent).then(() => {
+        const button = document.querySelector('.copy-json-btn');
+        const originalText = button.textContent;
+        button.textContent = 'Copied!';
+        setTimeout(() => {
+            button.textContent = originalText;
+        }, 2000);
+    });
+}
+
+// Syntax highlighting function
+function syntaxHighlight(json) {
+    if (typeof json !== 'string') {
+        json = JSON.stringify(json, undefined, 2);
+    }
+    json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+        var cls = 'number';
+        if (/^"/.test(match)) {
+            if (/:$/.test(match)) {
+                cls = 'key';
+            } else {
+                cls = 'string';
+            }
+        } else if (/true|false/.test(match)) {
+            cls = 'boolean';
+        } else if (/null/.test(match)) {
+            cls = 'null';
+        }
+        return '<span class="' + cls + '">' + match + '</span>';
+    });
+}
+
+        function displayAnalysisError(error) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            resultsContainer.innerHTML = `
+                <div class="analysis-container">
+                    <div class="analysis-card" style="text-align: center; border-color: var(--error);">
+                        <div class="card-header" style="justify-content: center;">
+                            <div class="card-icon error">❌</div>
+                            <div class="card-title" style="color: var(--error);">Analysis Failed</div>
+                        </div>
+                        <div class="card-content">
+                            <p>${error}</p>
+                            <p style="margin-top: 8px; color: var(--text-muted);">
+                                Please check your input and try again.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
