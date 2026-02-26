@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Processing API Test Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border-left: 5px solid #4facfe;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .response-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .response-container h3 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .response-success {
+            border-color: #28a745;
+            background: #f8fff8;
+        }
+
+        .response-error {
+            border-color: #dc3545;
+            background: #fff8f8;
+        }
+
+        .response-loading {
+            border-color: #ffc107;
+            background: #fffef8;
+        }
+
+        .json-response {
+            background: #f1f3f4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            border-left: 4px solid #4facfe;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-success { background-color: #28a745; }
+        .status-error { background-color: #dc3545; }
+        .status-loading { background-color: #ffc107; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .file-drop-zone {
+            border: 3px dashed #4facfe;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .file-drop-zone:hover {
+            background: #f0f4ff;
+            border-color: #0066cc;
+        }
+
+        .file-drop-zone.dragover {
+            background: #e6f2ff;
+            border-color: #0066cc;
+            transform: scale(1.02);
+        }
+
+        .file-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e6f2ff;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .user-list {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .user-card, .po-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info, .po-info {
+            flex: 1;
+        }
+
+        .user-info h4, .po-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .user-info p, .po-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .po-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .po-status.open { background: #fff3cd; color: #856404; }
+        .po-status.delivered { background: #d4edda; color: #155724; }
+        .po-status.partially-delivered { background: #cce7ff; color: #004085; }
+        .po-status.cancelled { background: #f8d7da; color: #721c24; }
+
+        .document-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 15px;
+        }
+
+        .document-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .document-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .document-meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4facfe;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .api-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+        }
+
+        .api-status.online {
+            background: #28a745;
+        }
+
+        .api-status.offline {
+            background: #dc3545;
+        }
+
+        .po-grid {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .filter-section {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .form-row, .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="api-status" id="apiStatus">🔄 Checking...</div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>📄 Document Processing API</h1>
+            <p>Test Interface for User Management, OCR Integration & Purchase Orders</p>
+        </div>
+
+        <div class="content">
+            <!-- Health Check Section -->
+            <div class="section">
+                <h2><span class="section-icon">🏥</span>Health Check & API Info</h2>
+                <button class="btn" onclick="checkHealth()">Check API Health</button>
+                <button class="btn btn-secondary" onclick="getApiInfo()">Get API Info</button>
+                <button class="btn btn-secondary" onclick="getDatabaseStats()">Database Stats</button>
+                <div id="healthResponse" class="response-container" style="display: none;"></div>
+            </div>
+
+            <!-- User Management Section -->
+            <div class="section">
+                <h2><span class="section-icon">👥</span>User Management</h2>
+                
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="username" placeholder="Enter username">
+                </div>
+                
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="email" placeholder="Enter email">
+                </div>
+                
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="password" placeholder="Enter password">
+                </div>
+                
+                <button class="btn" onclick="createUser()">Create User</button>
+                <button class="btn btn-secondary" onclick="getAllUsers()">Get All Users</button>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>User ID for operations:</label>
+                    <input type="number" id="userId" placeholder="Enter user ID">
+                    <button class="btn btn-secondary" onclick="getUser()">Get User</button>
+                    <button class="btn btn-danger" onclick="deleteUser()">Delete User</button>
+                </div>
+                
+                <div id="userResponse" class="response-container" style="display: none;"></div>
+                <div id="userList" class="user-list"></div>
+            </div>
+
+            <!-- Authentication Section -->
+            <div class="section">
+                <h2><span class="section-icon">🔐</span>Authentication</h2>
+                
+                <div class="form-group">
+                    <label>Login Username:</label>
+                    <input type="text" id="loginUsername" placeholder="Enter username">
+                </div>
+                
+                <div class="form-group">
+                    <label>Login Password:</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password">
+                </div>
+                
+                <button class="btn" onclick="loginUser()">Login</button>
+                
+                <div id="loginResponse" class="response-container" style="display: none;"></div>
+            </div>
+
+            <!-- Purchase Order Management Section -->
+            <div class="section">
+                <h2><span class="section-icon">🛒</span>Purchase Order Management</h2>
+                
+                <!-- Create PO Form -->
+                <h3 style="margin-bottom: 15px;">Create Purchase Order</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>PO Number:</label>
+                        <input type="text" id="poNumber" placeholder="e.g., PO1006">
+                    </div>
+                    <div class="form-group">
+                        <label>Date:</label>
+                        <input type="date" id="poDate">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Buyer Name:</label>
+                        <input type="text" id="buyerName" placeholder="e.g., Acme Corp">
+                    </div>
+                    <div class="form-group">
+                        <label>Seller Name:</label>
+                        <input type="text" id="sellerName" placeholder="e.g., Global Supplies">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Item Code:</label>
+                        <input type="text" id="itemCode" placeholder="e.g., A001">
+                    </div>
+                    <div class="form-group">
+                        <label>Description:</label>
+                        <input type="text" id="description" placeholder="e.g., Laptop 14\"">
+                    </div>
+                </div>
+                
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>Quantity:</label>
+                        <input type="number" id="quantity" placeholder="e.g., 10" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Unit Price ($):</label>
+                        <input type="number" id="unitPrice" placeholder="e.g., 650.00" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Date:</label>
+                        <input type="date" id="deliveryDate">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Status:</label>
+                    <select id="poStatus">
+                        <option value="Open">Open</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Partially Delivered">Partially Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="createPurchaseOrder()">Create Purchase Order</button>
+                <button class="btn btn-success" onclick="seedPoData()">Seed Sample Data</button>
+                
+                <!-- PO Operations -->
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Purchase Order Operations</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>PO ID for operations:</label>
+                        <input type="number" id="poId" placeholder="Enter PO ID">
+                        <button class="btn btn-secondary" onclick="getPurchaseOrder()">Get PO</button>
+                        <button class="btn btn-danger" onclick="deletePurchaseOrder()">Delete PO</button>
+                    </div>
+                    <div class="form-group">
+                        <label>PO Number for search:</label>
+                        <input type="text" id="searchPoNumber" placeholder="Enter PO Number">
+                        <button class="btn btn-secondary" onclick="getPurchaseOrderByNumber()">Search by PO Number</button>
+                    </div>
+                </div>
+                
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <h4 style="margin-bottom: 10px;">Filter Purchase Orders</h4>
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label>Status Filter:</label>
+                            <select id="statusFilter">
+                                <option value="">All Statuses</option>
+                                <option value="Open">Open</option>
+                                <option value="Delivered">Delivered</option>
+                                <option value="Partially Delivered">Partially Delivered</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Buyer Name Filter:</label>
+                            <input type="text" id="buyerFilter" placeholder="Enter buyer name">
+                        </div>
+                        <div class="filter-group">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-secondary" onclick="getAllPurchaseOrders()">Get All POs</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="poResponse" class="response-container" style="display: none;"></div>
+                <div id="poList" class="po-grid"></div>
+            </div>
+
+            <!-- OCR Upload Section -->
+            <div class="section">
+                <h2><span class="section-icon">🔍</span>OCR Document Upload</h2>
+                
+                <div class="form-group">
+                    <label>User ID for document upload:</label>
+                    <input type="number" id="ocrUserId" placeholder="Enter user ID">
+                </div>
+                
+                <div class="file-drop-zone" id="fileDropZone" onclick="document.getElementById('fileInput').click()">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">📁</div>
+                    <p style="font-size: 1.2rem; margin-bottom: 5px;">Drop files here or click to upload</p>
+                    <p style="color: #666;">Supports PDF, images, and text files</p>
+                </div>
+                
+                <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect(this.files[0])">
+                <div id="fileInfo" class="file-info" style="display: none;"></div>
+                
+                <button class="btn" onclick="uploadDocument()" id="uploadBtn" disabled>Upload Document</button>
+                
+                <div id="ocrResponse" class="response-container" style="display: none;"></div>
+            </div>
+
+            <!-- Document Management Section -->
+            <div class="section">
+                <h2><span class="section-icon">📋</span>Document Management</h2>
+                
+                <div class="form-group">
+                    <label>User ID for document retrieval:</label>
+                    <input type="number" id="docUserId" placeholder="Enter user ID">
+                    <button class="btn btn-secondary" onclick="getUserDocuments()">Get User Documents</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>Document ID:</label>
+                    <input type="text" id="docId" placeholder="Enter document ID">
+                    <button class="btn btn-secondary" onclick="getDocument()">Get Document</button>
+                    <button class="btn btn-secondary" onclick="getDocumentMarkdown()">Get Markdown</button>
+                </div>
+                
+                <div id="documentResponse" class="response-container" style="display: none;"></div>
+                <div id="documentList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:9000';
+        let selectedFile = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            checkApiStatus();
+            setupFileDropZone();
+            
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('poDate').value = today;
+            
+            const weekFromNow = new Date();
+            weekFromNow.setDate(weekFromNow.getDate() + 7);
+            document.getElementById('deliveryDate').value = weekFromNow.toISOString().split('T')[0];
+            
+            // Check API status every 30 seconds
+            setInterval(checkApiStatus, 30000);
+        });
+
+        // API Status Check
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const statusElement = document.getElementById('apiStatus');
+                
+                if (response.ok) {
+                    statusElement.textContent = '🟢 API Online';
+                    statusElement.className = 'api-status online';
+                } else {
+                    statusElement.textContent = '🔴 API Error';
+                    statusElement.className = 'api-status offline';
+                }
+            } catch (error) {
+                const statusElement = document.getElementById('apiStatus');
+                statusElement.textContent = '🔴 API Offline';
+                statusElement.className = 'api-status offline';
+            }
+        }
+
+        // File Drop Zone Setup
+        function setupFileDropZone() {
+            const dropZone = document.getElementById('fileDropZone');
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileSelect(files[0]);
+                }
+            });
+        }
+
+        // Utility Functions
+        function showResponse(elementId, data, isError = false, isLoading = false) {
+            const container = document.getElementById(elementId);
+            container.style.display = 'block';
+            
+            const statusClass = isLoading ? 'response-loading' : (isError ? 'response-error' : 'response-success');
+            const statusIcon = isLoading ? '⏳' : (isError ? '❌' : '✅');
+            const statusText = isLoading ? 'Loading...' : (isError ? 'Error' : 'Success');
+            
+            container.className = `response-container ${statusClass}`;
+            container.innerHTML = `
+                <h3><span class="status-indicator ${isLoading ? 'status-loading' : (isError ? 'status-error' : 'status-success')}"></span>${statusIcon} ${statusText}</h3>
+                <div class="json-response">${typeof data === 'string' ? data : JSON.stringify(data, null, 2)}</div>
+            `;
+        }
+
+        function clearForm(formElements) {
+            formElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) element.value = '';
+            });
+        }
+
+        function clearPoForm() {
+            clearForm(['poNumber', 'buyerName', 'sellerName', 'itemCode', 'description', 'quantity', 'unitPrice']);
+            document.getElementById('poStatus').value = 'Open';
+            
+            // Reset dates to defaults
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('poDate').value = today;
+            
+            const weekFromNow = new Date();
+            weekFromNow.setDate(weekFromNow.getDate() + 7);
+            document.getElementById('deliveryDate').value = weekFromNow.toISOString().split('T')[0];
+        }
+
+        // Health Check Functions
+        async function checkHealth() {
+            showResponse('healthResponse', 'Checking API health...', false, true);
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                showResponse('healthResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('healthResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function getApiInfo() {
+            showResponse('healthResponse', 'Getting API information...', false, true);
+            try {
+                const response = await fetch(`${API_BASE_URL}/`);
+                const data = await response.json();
+                showResponse('healthResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('healthResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function getDatabaseStats() {
+            showResponse('healthResponse', 'Getting database statistics...', false, true);
+            try {
+                const response = await fetch(`${API_BASE_URL}/db/stats`);
+                const data = await response.json();
+                showResponse('healthResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('healthResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        // User Management Functions (keeping existing functions...)
+        async function createUser() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !email || !password) {
+                showResponse('userResponse', 'Please fill in all fields', true);
+                return;
+            }
+
+            showResponse('userResponse', 'Creating user...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+                showResponse('userResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    clearForm(['username', 'email', 'password']);
+                    getAllUsers(); // Refresh user list
+                }
+            } catch (error) {
+                showResponse('userResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function getUser() {
+            const userId = document.getElementById('userId').value;
+            
+            if (!userId) {
+                showResponse('userResponse', 'Please enter a user ID', true);
+                return;
+            }
+
+            showResponse('userResponse', 'Getting user...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/${userId}`);
+                const data = await response.json();
+                showResponse('userResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('userResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function getAllUsers() {
+            showResponse('userResponse', 'Getting all users...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/`);
+                const data = await response.json();
+                showResponse('userResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    displayUserList(data);
+                }
+            } catch (error) {
+                showResponse('userResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        function displayUserList(users) {
+            const userListContainer = document.getElementById('userList');
+            
+            if (!users || users.length === 0) {
+                userListContainer.innerHTML = '<p>No users found</p>';
+                return;
+            }
+            
+            userListContainer.innerHTML = users.map(user => `
+                <div class="user-card">
+                    <div class="user-info">
+                        <h4>${user.username}</h4>
+                        <p>${user.email}</p>
+                        <p class="document-meta">ID: ${user.user_id} | Created: ${new Date(user.created_at).toLocaleString()}</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary" onclick="document.getElementById('userId').value='${user.user_id}'; document.getElementById('ocrUserId').value='${user.user_id}'; document.getElementById('docUserId').value='${user.user_id}';">Select</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function deleteUser() {
+            const userId = document.getElementById('userId').value;
+            
+            if (!userId) {
+                showResponse('userResponse', 'Please enter a user ID', true);
+                return;
+            }
+
+            if (!confirm('Are you sure you want to delete this user?')) {
+                return;
+            }
+
+            showResponse('userResponse', 'Deleting user...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/${userId}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                showResponse('userResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    document.getElementById('userId').value = '';
+                    getAllUsers(); // Refresh user list
+                }
+            } catch (error) {
+                showResponse('userResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        // Authentication Functions
+        async function loginUser() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                showResponse('loginResponse', 'Please enter username and password', true);
+                return;
+            }
+
+            showResponse('loginResponse', 'Logging in...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+                showResponse('loginResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    // Auto-fill user ID fields with logged in user
+                    const userId = data.user.user_id;
+                    document.getElementById('ocrUserId').value = userId;
+                    document.getElementById('docUserId').value = userId;
+                }
+            } catch (error) {
+                showResponse('loginResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        // Purchase Order Functions
+        async function createPurchaseOrder() {
+            const poData = {
+                po_number: document.getElementById('poNumber').value,
+                date: document.getElementById('poDate').value,
+                buyer_name: document.getElementById('buyerName').value,
+                seller_name: document.getElementById('sellerName').value,
+                item_code: document.getElementById('itemCode').value,
+                description: document.getElementById('description').value,
+                quantity: parseInt(document.getElementById('quantity').value),
+                unit_price: parseFloat(document.getElementById('unitPrice').value),
+                delivery_date: document.getElementById('deliveryDate').value,
+                status: document.getElementById('poStatus').value
+            };
+
+            // Validate required fields
+            const requiredFields = ['po_number', 'date', 'buyer_name', 'seller_name', 'item_code', 'description', 'quantity', 'unit_price', 'delivery_date'];
+            const missingFields = requiredFields.filter(field => !poData[field.replace('_', '')?.replace('_', '') || field]);
+            
+            if (missingFields.length > 0 || !poData.po_number || !poData.buyer_name) {
+                showResponse('poResponse', 'Please fill in all required fields', true);
+                return;
+            }
+
+            showResponse('poResponse', 'Creating purchase order...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/purchase-orders/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(poData)
+                });
+
+                const data = await response.json();
+                showResponse('poResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    clearPoForm();
+                    document.getElementById('poId').value = data.po_id;
+                    getAllPurchaseOrders(); // Refresh PO list
+                }
+            } catch (error) {
+                showResponse('poResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function getPurchaseOrder() {
+            const poId = document.getElementById('poId').value;
+            
+            if (!poId) {
+                showResponse('poResponse', 'Please enter a PO ID', true);
+                return;
+            }
+
+            showResponse('poResponse', 'Getting purchase order...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/purchase-orders/${poId}`);
+                const data = await response.json();
+                showResponse('poResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('poResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function getPurchaseOrderByNumber() {
+            const poNumber = document.getElementById('searchPoNumber').value;
+            
+            if (!poNumber) {
+                showResponse('poResponse', 'Please enter a PO Number', true);
+                return;
+            }
+
+            showResponse('poResponse', 'Searching purchase order...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/purchase-orders/po-number/${poNumber}`);
+                const data = await response.json();
+                showResponse('poResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    document.getElementById('poId').value = data.po_id;
+                }
+            } catch (error) {
+                showResponse('poResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function getAllPurchaseOrders() {
+            const status = document.getElementById('statusFilter').value;
+            const buyerName = document.getElementById('buyerFilter').value;
+            
+            let url = `${API_BASE_URL}/api/v1/purchase-orders/`;
+            const params = new URLSearchParams();
+            
+            if (status) params.append('status', status);
+            if (buyerName) params.append('buyer_name', buyerName);
+            
+            if (params.toString()) {
+                url += '?' + params.toString();
+            }
+
+            showResponse('poResponse', 'Getting purchase orders...', false, true);
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                showResponse('poResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    displayPurchaseOrderList(data);
+                }
+            } catch (error) {
+                showResponse('poResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        function displayPurchaseOrderList(pos) {
+            const poListContainer = document.getElementById('poList');
+            
+            if (!pos || pos.length === 0) {
+                poListContainer.innerHTML = '<p>No purchase orders found</p>';
+                return;
+            }
+            
+            poListContainer.innerHTML = `
+                <h3 style="margin-bottom: 15px;">🛒 Purchase Orders (${pos.length})</h3>
+                ${pos.map(po => `
+                    <div class="po-card">
+                        <div class="po-info">
+                            <h4>${po.po_number} - ${po.description}</h4>
+                            <p><strong>Buyer:</strong> ${po.buyer_name} | <strong>Seller:</strong> ${po.seller_name}</p>
+                            <p><strong>Item:</strong> ${po.item_code} | <strong>Qty:</strong> ${po.quantity} | <strong>Unit Price:</strong> $${po.unit_price} | <strong>Total:</strong> $${po.total}</p>
+                            <p class="document-meta">
+                                ID: ${po.po_id} | Date: ${po.date} | Delivery: ${po.delivery_date} | Created: ${new Date(po.created_at).toLocaleString()}
+                            </p>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: end;">
+                            <span class="po-status ${po.status.toLowerCase().replace(' ', '-')}">${po.status}</span>
+                            <button class="btn btn-secondary" onclick="document.getElementById('poId').value='${po.po_id}'; document.getElementById('searchPoNumber').value='${po.po_number}';" style="margin-top: 10px;">Select</button>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        async function deletePurchaseOrder() {
+            const poId = document.getElementById('poId').value;
+            
+            if (!poId) {
+                showResponse('poResponse', 'Please enter a PO ID', true);
+                return;
+            }
+
+            if (!confirm('Are you sure you want to delete this purchase order?')) {
+                return;
+            }
+
+            showResponse('poResponse', 'Deleting purchase order...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/purchase-orders/${poId}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                showResponse('poResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    document.getElementById('poId').value = '';
+                    getAllPurchaseOrders(); // Refresh PO list
+                }
+            } catch (error) {
+                showResponse('poResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function seedPoData() {
+            if (!confirm('This will create sample purchase order data. Continue?')) {
+                return;
+            }
+
+            showResponse('poResponse', 'Seeding sample purchase order data...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/purchase-orders/seed-data/`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                showResponse('poResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    getAllPurchaseOrders(); // Refresh PO list
+                }
+            } catch (error) {
+                showResponse('poResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        // File Handling Functions (keeping existing functions...)
+        function handleFileSelect(file) {
+            selectedFile = file;
+            const fileInfo = document.getElementById('fileInfo');
+            const uploadBtn = document.getElementById('uploadBtn');
+            
+            if (file) {
+                fileInfo.style.display = 'block';
+                fileInfo.innerHTML = `
+                    <strong>Selected File:</strong> ${file.name}<br>
+                    <strong>Size:</strong> ${(file.size / 1024 / 1024).toFixed(2)} MB<br>
+                    <strong>Type:</strong> ${file.type || 'Unknown'}
+                `;
+                uploadBtn.disabled = false;
+            } else {
+                fileInfo.style.display = 'none';
+                uploadBtn.disabled = true;
+            }
+        }
+
+        // OCR Functions (keeping existing functions...)
+        async function uploadDocument() {
+            const userId = document.getElementById('ocrUserId').value;
+            
+            if (!userId) {
+                showResponse('ocrResponse', 'Please enter a user ID', true);
+                return;
+            }
+            
+            if (!selectedFile) {
+                showResponse('ocrResponse', 'Please select a file', true);
+                return;
+            }
+
+            showResponse('ocrResponse', 'Uploading and processing document...', false, true);
+            
+            try {
+                const formData = new FormData();
+                formData.append('uploaded_file', selectedFile);
+                formData.append('user_id', userId);
+
+                const response = await fetch(`${API_BASE_URL}/api/v1/ocr/extract_text`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                showResponse('ocrResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    // Clear file selection
+                    selectedFile = null;
+                    document.getElementById('fileInput').value = '';
+                    document.getElementById('fileInfo').style.display = 'none';
+                    document.getElementById('uploadBtn').disabled = true;
+                    
+                    // Auto-fill document ID
+                    document.getElementById('docId').value = data.doc_id;
+                }
+            } catch (error) {
+                showResponse('ocrResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        // Document Management Functions (keeping existing functions...)
+        async function getUserDocuments() {
+            const userId = document.getElementById('docUserId').value;
+            
+            if (!userId) {
+                showResponse('documentResponse', 'Please enter a user ID', true);
+                return;
+            }
+
+            showResponse('documentResponse', 'Getting user documents...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/documents/user/${userId}`);
+                const data = await response.json();
+                showResponse('documentResponse', data, !response.ok);
+                
+                if (response.ok) {
+                    displayDocumentList(data);
+                }
+            } catch (error) {
+                showResponse('documentResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        function displayDocumentList(documents) {
+            const documentListContainer = document.getElementById('documentList');
+            
+            if (!documents || documents.length === 0) {
+                documentListContainer.innerHTML = '<p>No documents found</p>';
+                return;
+            }
+            
+            documentListContainer.innerHTML = `
+                <h3 style="margin-top: 20px; margin-bottom: 15px;">📄 Documents (${documents.length})</h3>
+                ${documents.map(doc => `
+                    <div class="document-card">
+                        <div class="document-header">
+                            <div class="document-info">
+                                <h4>${doc.file_name}</h4>
+                                <p class="document-meta">
+                                    ID: ${doc.doc_id}<br>
+                                    Uploaded: ${new Date(doc.uploaded_at).toLocaleString()}<br>
+                                    ${doc.context_updated ? `OCR Updated: ${new Date(doc.context_updated).toLocaleString()}` : 'No OCR data'}
+                                </p>
+                            </div>
+                            <div>
+                                <button class="btn btn-secondary" onclick="document.getElementById('docId').value='${doc.doc_id}';">Select</button>
+                            </div>
+                        </div>
+                        ${doc.ocr_text ? `
+                            <div style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; font-size: 14px;">
+                                <strong>OCR Preview:</strong><br>
+                                ${doc.ocr_text.substring(0, 200)}${doc.ocr_text.length > 200 ? '...' : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        async function getDocument() {
+            const docId = document.getElementById('docId').value;
+            
+            if (!docId) {
+                showResponse('documentResponse', 'Please enter a document ID', true);
+                return;
+            }
+
+            showResponse('documentResponse', 'Getting document...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/documents/${docId}`);
+                const data = await response.json();
+                showResponse('documentResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('documentResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function getDocumentMarkdown() {
+            const docId = document.getElementById('docId').value;
+            
+            if (!docId) {
+                showResponse('documentResponse', 'Please enter a document ID', true);
+                return;
+            }
+
+            showResponse('documentResponse', 'Getting document markdown...', false, true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/documents/${docId}/markdown`);
+                const data = await response.json();
+                showResponse('documentResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('documentResponse', `Connection error: ${error.message}`, true);
+            }
+        }
+    </script>
+</body>
+</html>

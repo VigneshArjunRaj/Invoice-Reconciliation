@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Document Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --surface-hover: #f1f5f9;
+            --border: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+            --radius-full: 9999px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 1200px; /* Increased max width */
+            margin: 0 auto;
+            background: var(--surface);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Compact Header */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 20px; /* Reduced padding */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0; /* Prevent shrinking */
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-icon {
+            width: 28px; /* Slightly smaller */
+            height: 28px;
+            background: var(--primary-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .app-title {
+            font-size: 16px; /* Smaller title */
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            padding: 3px 6px; /* Smaller badge */
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .status-badge.online {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.offline {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        /* Compact Tabs */
+        .tabs-container {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .tabs-nav {
+            display: flex;
+            padding: 0 20px;
+        }
+
+        .tab-button {
+            padding: 8px 16px; /* Reduced padding */
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px; /* Smaller font */
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-button:hover:not(.active) {
+            color: var(--text-primary);
+            background: var(--surface-hover);
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0; /* Important for flex children */
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* Compact Context Panel */
+        .context-panel {
+            background: var(--surface-hover);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px; /* Reduced padding */
+            flex-shrink: 0;
+        }
+
+        .context-row {
+            display: flex;
+            gap: 12px; /* Reduced gap */
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px; /* Reduced gap */
+            min-width: 100px; /* Reduced min-width */
+        }
+
+        .input-label {
+            font-size: 11px; /* Smaller font */
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-field {
+            padding: 6px 10px; /* Reduced padding */
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px; /* Smaller font */
+            background: var(--surface);
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+        }
+
+        .input-field:disabled {
+            background: var(--surface-hover);
+            color: var(--text-muted);
+        }
+
+        .btn {
+            padding: 6px 12px; /* Reduced padding */
+            border: none;
+            border-radius: 6px;
+            font-size: 13px; /* Smaller font */
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-hover);
+        }
+
+        .mode-toggle {
+            display: flex;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .mode-option {
+            padding: 4px 10px; /* Reduced padding */
+            font-size: 11px; /* Smaller font */
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .mode-option.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Enhanced Chat Area - Main Focus */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px; /* Increased padding */
+            display: flex;
+            flex-direction: column;
+            gap: 20px; /* Increased gap between messages */
+            min-height: 0;
+        }
+
+        .message {
+            display: flex;
+            gap: 15px; /* Increased gap */
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px; /* Larger avatar */
+            height: 36px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px; /* Larger font */
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .message.assistant .message-avatar {
+            background: var(--surface-hover);
+            color: var(--text-secondary);
+        }
+
+        .message-content {
+            max-width: 75%; /* Increased max width */
+            padding: 16px 20px; /* Increased padding */
+            border-radius: var(--radius);
+            word-wrap: break-word;
+            line-height: 1.6;
+            font-size: 15px; /* Larger font for better readability */
+        }
+
+        .message.user .message-content {
+            background: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant .message-content {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 12px; /* Slightly larger */
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 20px; /* Increased padding */
+            background: var(--surface-hover);
+            border-radius: var(--radius);
+            border-bottom-left-radius: 4px;
+            max-width: 140px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 7px; /* Slightly larger */
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            animation: pulse 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes pulse {
+            0%, 60%, 100% { opacity: 0.4; transform: scale(0.8); }
+            30% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Compact Input Area */
+        .input-area {
+            padding: 16px 20px; /* Slightly reduced */
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            flex-shrink: 0;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 6px; /* Reduced gap */
+            margin-bottom: 10px; /* Reduced margin */
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 5px 10px; /* Reduced padding */
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            font-size: 11px; /* Smaller font */
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .message-input {
+            flex: 1;
+            min-height: 46px; /* Slightly larger for better usability */
+            max-height: 120px;
+            padding: 14px 18px; /* Increased padding */
+            border: 1px solid var(--border);
+            border-radius: 23px;
+            font-size: 15px; /* Larger font */
+            font-family: inherit;
+            resize: none;
+            background: var(--surface);
+            transition: all 0.2s ease;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+        }
+
+        .send-btn {
+            width: 46px; /* Slightly larger */
+            height: 46px;
+            border: none;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            background: var(--primary-hover);
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Analysis Tab Styles - Compact */
+        .analysis-panel {
+            background: var(--surface-hover);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px; /* Reduced padding */
+            flex-shrink: 0;
+        }
+
+        .analysis-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px; /* Reduced gap */
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .textarea-large {
+            min-height: 100px; /* Reduced height */
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            background: var(--surface);
+            transition: all 0.2s ease;
+        }
+
+        .textarea-large:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+        }
+
+        .input-mode-toggle {
+            display: flex;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .input-mode-option {
+            padding: 6px 14px; /* Reduced padding */
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            flex: 1;
+        }
+
+        .input-mode-option.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .document-selector {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .document-selector-header {
+            background: var(--surface-hover);
+            padding: 10px 14px; /* Reduced padding */
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .document-list {
+            max-height: 160px; /* Reduced height */
+            overflow-y: auto;
+        }
+
+        .document-item {
+            padding: 10px 14px; /* Reduced padding */
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .document-item:last-child {
+            border-bottom: none;
+        }
+
+        .document-item:hover {
+            background: var(--surface-hover);
+        }
+
+        .document-item.selected {
+            background: #e0f2fe;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .document-item-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+            font-size: 13px;
+        }
+
+        .document-item-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .no-documents {
+            padding: 20px 14px; /* Reduced padding */
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .results-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px; /* Slightly reduced */
+            min-height: 0;
+        }
+
+        .result-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            overflow: hidden;
+            font-size: 14px; /* Improved readability */
+        }
+
+        .result-header {
+            background: var(--surface-hover);
+            padding: 10px 14px; /* Reduced padding */
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .result-content {
+            padding: 14px;
+        }
+
+        .result-json {
+            background: #f8f9fa;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            max-height: 250px; /* Reduced height */
+            overflow-y: auto;
+        }
+
+        .status-info {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px; /* Reduced padding */
+            background: var(--surface-hover);
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            padding: 10px 14px; /* Reduced padding */
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideInFromRight 0.3s ease;
+        }
+
+        @keyframes slideInFromRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .notification.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* Loading */
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container {
+                height: 100vh;
+                max-width: 100%;
+            }
+
+            .header {
+                padding: 8px 12px;
+            }
+
+            .context-panel, .analysis-panel {
+                padding: 10px 12px;
+            }
+
+            .context-row, .form-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .input-group, .form-group {
+                min-width: auto;
+            }
+
+            .messages-container, .results-container {
+                padding: 20px 16px;
+            }
+
+            .message-content {
+                max-width: 85%;
+                font-size: 14px; /* Slightly smaller on mobile */
+            }
+
+            .input-area {
+                padding: 12px 16px;
+            }
+
+            .quick-actions {
+                gap: 4px;
+                margin-bottom: 8px;
+            }
+
+            .quick-btn {
+                font-size: 10px;
+                padding: 4px 8px;
+            }
+
+            /* Ensure chat area is even more prominent on mobile */
+            .messages-container {
+                padding: 16px 12px;
+                gap: 16px;
+            }
+        }
+
+        /* Scrollbar Styling */
+        .messages-container::-webkit-scrollbar,
+        .results-container::-webkit-scrollbar,
+        .result-json::-webkit-scrollbar,
+        .document-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages-container::-webkit-scrollbar-track,
+        .results-container::-webkit-scrollbar-track,
+        .result-json::-webkit-scrollbar-track,
+        .document-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb,
+        .results-container::-webkit-scrollbar-thumb,
+        .result-json::-webkit-scrollbar-thumb,
+        .document-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb:hover,
+        .results-container::-webkit-scrollbar-thumb:hover,
+        .result-json::-webkit-scrollbar-thumb:hover,
+        .document-list::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Three-Way Match Visualization */
+.three-way-match {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.match-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    position: relative;
+}
+
+.match-card.accepted {
+    border-color: var(--success-color);
+    background: rgba(16, 185, 129, 0.05);
+}
+
+.match-card.rejected {
+    border-color: var(--error-color);
+    background: rgba(239, 68, 68, 0.05);
+}
+
+.match-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: between;
+    margin-bottom: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.match-status {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.match-status.accepted {
+    background: var(--success-color);
+    color: white;
+}
+
+.match-status.rejected {
+    background: var(--error-color);
+    color: white;
+}
+
+.match-details {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.match-details .detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.match-details .detail-row:last-child {
+    border-bottom: none;
+    font-weight: 600;
+    margin-top: 8px;
+    padding-top: 8px;
+}
+
+.comparison-arrows {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px 0;
+    gap: 20px;
+}
+
+.comparison-arrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--surface-hover);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.comparison-arrow.match {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success-color);
+}
+
+.comparison-arrow.mismatch {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--error-color);
+}
+
+@media (max-width: 768px) {
+    .three-way-match {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+
+
+    </style>
+</head>
+<body>
+    <!-- Keep all the existing HTML body content exactly the same -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="app-icon">🤖</div>
+                <h1 class="app-title">Document AI</h1>
+            </div>
+            <div class="status-badge" id="apiStatus">Checking...</div>
+        </header>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <div class="tabs-nav">
+                <button class="tab-button active" onclick="switchTab('chat')">
+                    💬 Chat Assistant
+                </button>
+                <button class="tab-button" onclick="switchTab('analysis')">
+                    📊 Invoice Analysis
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Tab -->
+        <div id="chatTab" class="tab-content active">
+            <!-- Context Panel -->
+            <div class="context-panel">
+                <div class="context-row">
+                    <div class="input-group">
+                        <label class="input-label">User ID</label>
+                        <input type="number" class="input-field" id="userId" placeholder="1" value="1">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Search Mode</label>
+                        <div class="mode-toggle">
+                            <button class="mode-option active" data-mode="all">All Docs</button>
+                            <button class="mode-option" data-mode="document">Document</button>
+                            <button class="mode-option" data-mode="context">Context</button>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Doc ID</label>
+                        <input type="text" class="input-field" id="docId" placeholder="Document ID" disabled>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Context ID</label>
+                        <input type="number" class="input-field" id="contextId" placeholder="Context ID" disabled>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="loadUserContexts()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                        </svg>
+                        Load
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-area">
+                <div class="messages-container" id="messagesContainer">
+                    <div class="message assistant">
+                        <div class="message-avatar">AI</div>
+                        <div>
+                            <div class="message-content">
+                                👋 Hi! I'm your document assistant. I can help you find information from your uploaded documents.
+                                <br><br>
+                                <strong>Getting started:</strong><br>
+                                1. Enter your User ID and click "Load"<br>
+                                2. Choose search mode<br>
+                                3. Ask me anything about your documents!
+                            </div>
+                            <div class="message-time" id="initialMessageTime"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="quick-actions">
+                        <button class="quick-btn" onclick="sendQuickQuestion('What is the total amount?')">💰 Total Amount</button>
+                        <button class="quick-btn" onclick="sendQuickQuestion('What items were purchased?')">📦 Items</button>
+                        <button class="quick-btn" onclick="sendQuickQuestion('Who is the seller?')">🏢 Seller</button>
+                        <button class="quick-btn" onclick="sendQuickQuestion('What is the invoice number?')">📄 Invoice #</button>
+                        <button class="quick-btn" onclick="sendQuickQuestion('What is the delivery date?')">🚚 Delivery</button>
+                    </div>
+                    
+                    <div class="input-container">
+                        <textarea 
+                            class="message-input" 
+                            id="messageInput" 
+                            placeholder="Ask me anything about your documents..."
+                            rows="1"
+                        ></textarea>
+                        <button class="send-btn" id="sendButton" onclick="sendMessage()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Tab -->
+        <div id="analysisTab" class="tab-content">
+            <!-- Analysis Panel -->
+            <div class="analysis-panel">
+                <div class="analysis-form">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label class="input-label">User ID</label>
+                            <input type="number" class="input-field" id="analysisUserId" placeholder="1" value="1">
+                        </div>
+                        
+                        <button class="btn btn-secondary" onclick="loadUserDocumentsForAnalysis()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                            </svg>
+                            Load Documents
+                        </button>
+                        
+                        <button class="btn btn-primary" onclick="analyzeInvoice()" id="analyzeButton">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="21 21l-4.35-4.35"></path>
+                            </svg>
+                            Analyze
+                        </button>
+                    </div>
+                    
+                    <!-- Input Mode Toggle -->
+                    <div class="input-mode-toggle">
+                        <button class="input-mode-option active" data-mode="document" onclick="setInputMode('document')">
+                            📄 Select Document
+                        </button>
+                        <button class="input-mode-option" data-mode="manual" onclick="setInputMode('manual')">
+                            ✏️ Manual Input
+                        </button>
+                    </div>
+
+                    <!-- Document Selector -->
+                    <div class="document-selector" id="documentSelector">
+                        <div class="document-selector-header">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14,2 14,8 20,8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                            </svg>
+                            Select Document for Analysis
+                        </div>
+                        <div class="document-list" id="documentList">
+                            <div class="no-documents">
+                                Click "Load Documents" to see your available documents
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Input Textarea -->
+                    <div class="form-group" id="manualInputGroup" style="display: none;">
+                        <label class="input-label">Invoice Text</label>
+                        <textarea 
+                            class="textarea-large" 
+                            id="invoiceText" 
+                            placeholder="Paste your invoice text here for analysis..."
+                        ></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Area -->
+            <div class="results-container" id="resultsContainer">
+                <div class="message assistant">
+                    <div class="message-avatar">📊</div>
+                    <div>
+                        <div class="message-content">
+                            Welcome to Invoice-PO Analysis! This tool helps you analyze invoices against purchase orders.
+                            <br><br>
+                            <strong>How to use:</strong><br>
+                            1. Enter your User ID and click "Load Documents"<br>
+                            2. Choose input mode: Select Document or Manual Input<br>
+                            3. For document mode: select a document from the list<br>
+                            4. For manual mode: paste your invoice text<br>
+                            5. Click "Analyze" to get comprehensive analysis
+                            <br><br>
+                            The analysis will show SQL results and comprehensive comparison between invoice and purchase orders.
+                        </div>
+                        <div class="message-time" id="analysisInitialMessageTime"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keep all the existing JavaScript exactly the same -->
+    <script>
+        const API_BASE_URL = 'http://localhost:9000';
+        let isStreaming = false;
+        let userContexts = [];
+        let userDocuments = [];
+        let selectedDocument = null;
+        let currentMode = 'all';
+        let currentTab = 'chat';
+        let inputMode = 'document';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkApiStatus();
+            setupEventListeners();
+            initializeTimestamps();
+            setInterval(checkApiStatus, 30000);
+        });
+
+        function initializeTimestamps() {
+            const now = new Date().toLocaleTimeString();
+            document.getElementById('initialMessageTime').textContent = now;
+            document.getElementById('analysisInitialMessageTime').textContent = now;
+        }
+
+        function setupEventListeners() {
+            // Auto-resize textarea
+            const messageInput = document.getElementById('messageInput');
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+
+            // Send on Enter
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // Auto-resize invoice textarea
+            const invoiceTextarea = document.getElementById('invoiceText');
+            if (invoiceTextarea) {
+                invoiceTextarea.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+                });
+            }
+
+            // Mode toggle
+            document.querySelectorAll('.mode-option').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.mode-option').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMode = this.dataset.mode;
+                    handleModeChange();
+                });
+            });
+
+            handleModeChange();
+        }
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            currentTab = tabName;
+        }
+
+        function handleModeChange() {
+            const docId = document.getElementById('docId');
+            const contextId = document.getElementById('contextId');
+            
+            docId.disabled = contextId.disabled = true;
+            
+            if (currentMode === 'document') {
+                docId.disabled = false;
+            } else if (currentMode === 'context') {
+                contextId.disabled = false;
+            }
+        }
+
+        function setInputMode(mode) {
+            inputMode = mode;
+            
+            // Update toggle buttons
+            document.querySelectorAll('.input-mode-option').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Show/hide relevant sections
+            const documentSelector = document.getElementById('documentSelector');
+            const manualInputGroup = document.getElementById('manualInputGroup');
+
+            if (mode === 'document') {
+                documentSelector.style.display = 'block';
+                manualInputGroup.style.display = 'none';
+            } else {
+                documentSelector.style.display = 'none';
+                manualInputGroup.style.display = 'block';
+            }
+        }
+
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/`);
+                const status = document.getElementById('apiStatus');
+                
+                if (response.ok) {
+                    status.textContent = 'Online';
+                    status.className = 'status-badge online';
+                } else {
+                    status.textContent = 'Error';
+                    status.className = 'status-badge offline';
+                }
+            } catch {
+                const status = document.getElementById('apiStatus');
+                status.textContent = 'Offline';
+                status.className = 'status-badge offline';
+            }
+        }
+
+        async function loadUserContexts() {
+            const userId = document.getElementById('userId').value;
+            if (!userId) {
+                showNotification('Please enter a user ID', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/contexts/user/${userId}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    userContexts = data;
+                    showNotification(`Loaded ${data.length} documents`, 'success');
+                    
+                    if (data.length === 1) {
+                        document.getElementById('contextId').value = data[0].context_id;
+                        document.getElementById('docId').value = data[0].doc_id;
+                    }
+                } else {
+                    showNotification(data.detail, 'error');
+                }
+            } catch (error) {
+                showNotification('Connection error', 'error');
+            }
+        }
+
+        // Updated function to use the same contexts endpoint as chat
+
+        async function loadUserDocumentsForAnalysis() {
+            const userId = document.getElementById('analysisUserId').value.trim();
+            if (!userId) {
+                showNotification('Please enter a user ID', 'error');
+                return;
+            }
+
+            try {
+                /* SAME ENDPOINT THE CHAT TAB USES */
+                const resp = await fetch(`${API_BASE_URL}/contexts/user/${userId}`);
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    showNotification(data.detail || 'Failed to load documents', 'error');
+                    return;
+                }
+
+                userDocuments = data;            // store contexts <- now our “documents”
+                displayDocumentsForAnalysis(data);   // reuse existing renderer
+                showNotification(`Loaded ${data.length} documents`, 'success');
+            } catch (err) {
+                console.error(err);
+                showNotification('Connection error while loading documents', 'error');
+            }
+        }
+
+
+
+        function displayDocumentsForAnalysis(documents) {
+            const documentList = document.getElementById('documentList');
+            
+            if (!documents || documents.length === 0) {
+                documentList.innerHTML = '<div class="no-documents">No documents found with text content</div>';
+                return;
+            }
+            
+            documentList.innerHTML = documents.map(doc => `
+                <div class="document-item" onclick="selectDocumentForAnalysis('${doc.doc_id}', ${doc.context_id}, '${doc.file_name}')">
+                    <div class="document-item-title">${doc.file_name}</div>
+                    <div class="document-item-meta">
+                        Doc ID: ${doc.doc_id} | Context ID: ${doc.context_id}<br>
+                        Text Length: ${doc.text_length || 'N/A'} chars | Updated: ${new Date(doc.last_updated).toLocaleDateString()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectDocumentForAnalysis(docId, contextId, fileName) {
+            // Remove previous selection
+            document.querySelectorAll('.document-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // Add selection to current item
+            event.currentTarget.classList.add('selected');
+            
+            selectedDocument = {
+                doc_id: docId,
+                context_id: contextId,
+                file_name: fileName
+            };
+            
+            showNotification(`Selected: ${fileName}`, 'success');
+        }
+
+        function sendQuickQuestion(question) {
+            document.getElementById('messageInput').value = question;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message || isStreaming) return;
+            
+            const userId = document.getElementById('userId').value;
+            if (!userId) {
+                showNotification('Please enter a user ID', 'error');
+                return;
+            }
+
+            addMessage(message, 'user');
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            const typingId = showTypingIndicator();
+            
+            const request = {
+                question: message,
+                user_id: parseInt(userId),
+                stream: true
+            };
+
+            if (currentMode === 'document') {
+                const docId = document.getElementById('docId').value;
+                if (docId) request.doc_id = docId;
+            } else if (currentMode === 'context') {
+                const contextId = document.getElementById('contextId').value;
+                if (contextId) request.context_id = parseInt(contextId);
+            }
+
+            try {
+                await streamResponse(request, typingId);
+            } catch (error) {
+                hideTypingIndicator(typingId);
+                showNotification('Error processing request', 'error');
+                addMessage('Sorry, I encountered an error. Please try again.', 'assistant');
+            }
+        }
+
+        async function streamResponse(request, typingId) {
+            isStreaming = true;
+            updateSendButton(false);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/search/stream`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(request)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Request failed');
+                }
+
+                hideTypingIndicator(typingId);
+                const messageId = addMessage('', 'assistant');
+                const messageContent = document.querySelector(`[data-message-id="${messageId}"] .message-content`);
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+                    
+                    for (const line of lines) {
+                        if (line.trim().startsWith('data: ')) {
+                            const data = line.slice(6);
+                            if (data.trim() === '') continue;
+                            
+                            try {
+                                const parsed = JSON.parse(data);
+                                if (parsed.type === 'token' && parsed.content) {
+                                    messageContent.innerHTML += parsed.content;
+                                    scrollToBottom('messagesContainer');
+                                } else if (parsed.type === 'done') {
+                                    break;
+                                } else if (parsed.type === 'error') {
+                                    throw new Error(parsed.error);
+                                }
+                            } catch (parseError) {
+                                console.warn('Parse error:', parseError);
+                            }
+                        }
+                    }
+                }
+
+                addTimestampToMessage(messageId);
+                
+            } finally {
+                isStreaming = false;
+                updateSendButton(true);
+            }
+        }
+
+        async function analyzeInvoice() {
+            const userId = document.getElementById('analysisUserId').value;
+
+            if (!userId) {
+                showNotification('Please enter a user ID', 'error');
+                return;
+            }
+
+            let requestData = {
+                user_id: parseInt(userId),
+                input_mode: inputMode,
+                stream_response: false
+            };
+
+            if (inputMode === 'manual') {
+                const invoiceText = document.getElementById('invoiceText').value.trim();
+                if (!invoiceText) {
+                    showNotification('Please enter invoice text', 'error');
+                    return;
+                }
+                requestData.invoice_text = invoiceText;
+            } else {
+                if (!selectedDocument) {
+                    showNotification('Please select a document', 'error');
+                    return;
+                }
+                requestData.doc_id = selectedDocument.doc_id;
+                requestData.context_id = selectedDocument.context_id;
+            }
+
+            const analyzeButton = document.getElementById('analyzeButton');
+            const originalButtonContent = analyzeButton.innerHTML;
+            
+            // Show loading state
+            analyzeButton.disabled = true;
+            analyzeButton.innerHTML = '<div class="spinner"></div> Analyzing...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/invoice/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayAnalysisResults(data);
+                    showNotification('Analysis completed successfully', 'success');
+                } else {
+                    showNotification(data.detail || 'Analysis failed', 'error');
+                    displayAnalysisError(data.detail || 'Analysis failed');
+                }
+
+            } catch (error) {
+                showNotification('Connection error', 'error');
+                displayAnalysisError(`Connection error: ${error.message}`);
+            } finally {
+                // Restore button state
+                analyzeButton.disabled = false;
+                analyzeButton.innerHTML = originalButtonContent;
+            }
+        }
+
+        function safeJSONParse(jsonString) {
+    try {
+        // Handle the case where comprehensive_analysis is a nested JSON string
+        if (typeof jsonString === 'string') {
+            return JSON.parse(jsonString);
+        }
+        return jsonString;
+    } catch (error) {
+        console.error('JSON Parse Error:', error);
+        console.log('Problematic JSON:', jsonString);
+        
+        // Attempt to fix common JSON issues
+        try {
+            // Remove trailing commas, fix quotes, etc.
+            let fixedJson = jsonString
+                .replace(/,(\s*[}\]])/g, '$1') // Remove trailing commas
+                .replace(/'/g, '"') // Replace single quotes with double quotes
+                .replace(/(\w+):/g, '"$1":') // Add quotes around keys
+                .replace(/"{/g, '{') // Fix over-quoted objects
+                .replace(/}"/g, '}');
+            
+            return JSON.parse(fixedJson);
+        } catch (secondError) {
+            console.error('Failed to fix JSON:', secondError);
+            return null;
+        }
+    }
+}
+
+function displayAnalysisResults(data) {
+    const resultsContainer = document.getElementById('resultsContainer');
+    
+    // Parse comprehensive analysis if it's a string
+    let analysisData;
+    if (data.analysis) {
+        analysisData = data.analysis;
+    } else {
+        analysisData = data;
+    }
+    
+    if (!analysisData) {
+        displayAnalysisError('Failed to parse analysis results');
+        return;
+    }
+
+    // Extract three-way match data
+    const threeWayMatch = analysisData.three_way_match_results || {};
+    const invoiceVsPo = threeWayMatch.invoice_vs_po || {};
+    const invoiceVsGr = threeWayMatch.invoice_vs_gr || {};
+    const poVsGr = threeWayMatch.po_vs_gr || {};
+
+    // Determine match status
+    const invoicePoMatch = invoiceVsPo.matched !== false;
+    const invoiceGrMatch = invoiceVsGr.matched !== false;
+    const poGrMatch = true;
+
+    // Risk assessment color coding
+    const getRiskColor = (risk) => {
+        switch(risk?.toUpperCase()) {
+            case 'LOW': return '#10b981';
+            case 'MEDIUM': return '#f59e0b';
+            case 'HIGH': return '#ef4444';
+            default: return '#6b7280';
+        }
+    };
+
+    // Recommendation color coding
+    const getRecommendationColor = (recommendation) => {
+        switch(recommendation?.toUpperCase()) {
+            case 'APPROVE': return '#10b981';
+            case 'HOLD_FOR_REVIEW': return '#f59e0b';
+            case 'REJECT': return '#ef4444';
+            default: return '#6b7280';
+        }
+    };
+
+    // Main analysis-focused layout
+    const mainAnalysisHtml = `
+        <!-- MAIN ANALYSIS SECTION -->
+        <div class="main-analysis-container" style="margin-bottom: 30px;">
+            
+            <!-- Three-Way Match Visualization (Primary Focus) -->
+            <div class="analysis-section primary-analysis">
+                <div class="analysis-header">
+                    <div class="header-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                        Three-Way Match Analysis
+                    </div>
+                    <div class="overall-status ${invoicePoMatch && invoiceGrMatch && poGrMatch ? 'success' : 'warning'}" 
+                         style="padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 14px;">
+                        ${invoicePoMatch && invoiceGrMatch && poGrMatch ? '✅ COMPLETE MATCH' : '⚠️ DISCREPANCIES FOUND'}
+                    </div>
+                </div>
+                
+                <div class="three-way-match-grid">
+                    <!-- Invoice Card -->
+                    <div class="document-card invoice-card">
+                        <div class="card-header">
+                            <span class="document-icon">📄</span>
+                            <span class="document-title">INVOICE</span>
+                            <div class="match-indicator ${invoicePoMatch && invoiceGrMatch ? 'success' : 'error'}">
+                                ${invoicePoMatch && invoiceGrMatch ? '✓' : '✗'}
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <span class="label">Number:</span>
+                                    <span class="value">${analysisData.invoice_details?.invoice_number || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Date:</span>
+                                    <span class="value">${analysisData.invoice_details?.invoice_date || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Supplier:</span>
+                                    <span class="value">${analysisData.invoice_details?.supplier || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Currency:</span>
+                                    <span class="value">${analysisData.invoice_details?.currency || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item highlight">
+                                    <span class="label">Quantity:</span>
+                                    <span class="value">${analysisData.po_matching_results?.quantity_invoiced || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item highlight">
+                                    <span class="label">Total Amount:</span>
+                                    <span class="value">฿${analysisData.invoice_details?.total_due || 'N/A'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Purchase Order Card -->
+                    <div class="document-card po-card">
+                        <div class="card-header">
+                            <span class="document-icon">📋</span>
+                            <span class="document-title">PURCHASE ORDER</span>
+                            <div class="match-indicator ${invoicePoMatch && poGrMatch ? 'success' : 'error'}">
+                                ${invoicePoMatch && poGrMatch ? '✓' : '✗'}
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <span class="label">Number:</span>
+                                    <span class="value">${analysisData.invoice_details?.po_number || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Date:</span>
+                                    <span class="value">${analysisData.invoice_details?.po_date || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Status:</span>
+                                    <span class="value status-badge ${analysisData.po_matching_results?.po_status?.toLowerCase() || 'unknown'}">${analysisData.po_matching_results?.po_status || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Vendor Match:</span>
+                                    <span class="value">${analysisData.po_matching_results?.vendor_verification || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item highlight">
+                                    <span class="label">Quantity:</span>
+                                    <span class="value">${analysisData.po_matching_results?.quantity_ordered || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item highlight">
+                                    <span class="label">Total Amount:</span>
+                                    <span class="value">฿${analysisData.po_matching_results?.total_po_amount || 'N/A'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Goods Receipt Card -->
+                    <div class="document-card gr-card">
+                        <div class="card-header">
+                            <span class="document-icon">📦</span>
+                            <span class="document-title">GOODS RECEIPT</span>
+                            <div class="match-indicator ${invoiceGrMatch && poGrMatch ? 'success' : 'error'}">
+                                ${invoiceGrMatch && poGrMatch ? '✓' : '✗'}
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <span class="label">Status:</span>
+                                    <span class="value status-badge delivered">${analysisData.goods_receipt_analysis?.delivery_status || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Delivery %:</span>
+                                    <span class="value">${analysisData.goods_receipt_analysis?.delivery_percentage || 'N/A'}%</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Multiple Receipts:</span>
+                                    <span class="value">${analysisData.goods_receipt_analysis?.multiple_receipts ? 'Yes' : 'No'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Total Receipts:</span>
+                                    <span class="value">${analysisData.goods_receipt_analysis?.receipts?.length || 0}</span>
+                                </div>
+                                <div class="detail-item highlight">
+                                    <span class="label">Total Received:</span>
+                                    <span class="value">${analysisData.goods_receipt_analysis?.total_received_qty || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item highlight">
+                                    <span class="label">Good Condition:</span>
+                                    <span class="value">${analysisData.goods_receipt_analysis?.goods_condition?.good || 'N/A'} units</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Goods Receipt Information -->
+                ${analysisData.goods_receipt_analysis?.receipts?.length > 0 ? `
+                <div class="receipts-timeline" style="margin-top: 20px;">
+                    <h4 style="margin: 0 0 15px 0; color: var(--text-primary); font-size: 16px;">📋 Goods Receipt Timeline</h4>
+                    <div class="receipt-items">
+                        ${analysisData.goods_receipt_analysis.receipts.map(receipt => `
+                            <div class="receipt-item">
+                                <div class="receipt-header">
+                                    <span class="receipt-number">${receipt.gr_number}</span>
+                                    <span class="receipt-date">${receipt.gr_date}</span>
+                                </div>
+                                <div class="receipt-details">
+                                    <span class="receipt-qty">${receipt.qty_received} units</span>
+                                    <span class="receipt-condition condition-${receipt.condition?.toLowerCase()}">${receipt.condition}</span>
+                                    <span class="receipt-warehouse">${receipt.warehouse}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                ` : ''}
+
+                <!-- Comparison Matrix -->
+                <div class="comparison-matrix" style="margin-top: 25px;">
+                    <div class="matrix-header">
+                        <h4>🔍 Document Comparison Matrix</h4>
+                    </div>
+                    <div class="comparison-grid">
+                        <div class="comparison-item ${invoicePoMatch ? 'match' : 'mismatch'}">
+                            <div class="comparison-header">📄 ↔️ 📋 Invoice vs PO</div>
+                            <div class="comparison-status">${invoicePoMatch ? '✅ MATCH' : '❌ MISMATCH'}</div>
+                            ${!invoicePoMatch ? `<div class="comparison-details">
+                                <small>${invoiceVsPo.discrepancies?.quantity || 'Quantity discrepancy'}</small>
+                                <small>${invoiceVsPo.discrepancies?.amount || 'Amount discrepancy'}</small>
+                            </div>` : ''}
+                        </div>
+                        
+                        <div class="comparison-item ${invoiceGrMatch ? 'match' : 'mismatch'}">
+                            <div class="comparison-header">📄 ↔️ 📦 Invoice vs GR</div>
+                            <div class="comparison-status">${invoiceGrMatch ? '✅ MATCH' : '❌ MISMATCH'}</div>
+                            ${!invoiceGrMatch ? `<div class="comparison-details">
+                                <small>${invoiceVsGr.discrepancy || 'Partial receipt'}</small>
+                            </div>` : ''}
+                        </div>
+                        
+                        <div class="comparison-item ${poGrMatch ? 'match' : 'mismatch'}">
+                            <div class="comparison-header">📋 ↔️ 📦 PO vs GR</div>
+                            <div class="comparison-status">${poGrMatch ? '✅ MATCH' : '❌ MISMATCH'}</div>
+                            <div class="comparison-details">
+                                <small>${poVsGr.delivery_status || 'Full delivery completed'}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Assessment & Recommendations -->
+            <div class="analysis-section secondary-analysis">
+                <div class="risk-recommendation-grid">
+                    <div class="risk-assessment-card">
+                        <div class="card-header">
+                            <span class="risk-icon">⚠️</span>
+                            <span class="card-title">Risk Assessment</span>
+                        </div>
+                        <div class="risk-level" style="color: ${getRiskColor(analysisData.risk_assessment)}; font-weight: 700; font-size: 24px;">
+                            ${analysisData.risk_assessment || 'N/A'}
+                        </div>
+                        <div class="risk-details">
+                            <div class="financial-impact">
+                                <h5>💰 Financial Impact</h5>
+                                <div class="impact-grid">
+                                    <div class="impact-item">
+                                        <span class="impact-label">Invoice Amount:</span>
+                                        <span class="impact-value">฿${analysisData.financial_impact?.invoice_amount || 'N/A'}</span>
+                                    </div>
+                                    <div class="impact-item">
+                                        <span class="impact-label">Expected Amount:</span>
+                                        <span class="impact-value">฿${analysisData.financial_impact?.expected_amount || 'N/A'}</span>
+                                    </div>
+                                    <div class="impact-item">
+                                        <span class="impact-label">Discrepancy:</span>
+                                        <span class="impact-value">${analysisData.financial_impact?.discrepancy || 'N/A'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recommendation-card">
+                        <div class="card-header">
+                            <span class="rec-icon">📋</span>
+                            <span class="card-title">Recommendation</span>
+                        </div>
+                        <div class="recommendation-level" style="color: ${getRecommendationColor(analysisData.recommendation)}; font-weight: 700; font-size: 18px;">
+                            ${analysisData.recommendation?.replace(/_/g, ' ') || 'N/A'}
+                        </div>
+                        <div class="recommendation-details">
+                            <div class="recommended-actions">
+                                <h5>🎯 Recommended Actions</h5>
+                                <div class="action-text">
+                                    ${analysisData.recommended_actions || 'No specific actions recommended'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Findings -->
+            <div class="analysis-section detailed-findings">
+                <div class="findings-header">
+                    <h4>🔍 Detailed Findings</h4>
+                </div>
+                <div class="findings-grid">
+                    ${analysisData.detailed_findings ? Object.entries(analysisData.detailed_findings).map(([key, value]) => `
+                        <div class="finding-item">
+                            <div class="finding-title">${key.replace(/_/g, ' ').toUpperCase()}</div>
+                            <div class="finding-content">${value}</div>
+                        </div>
+                    `).join('') : '<div class="finding-item"><div class="finding-content">No detailed findings available</div></div>'}
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPACT METADATA SECTION -->
+        <div class="compact-metadata">
+            <div class="metadata-row">
+                <div class="metadata-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22,4 12,14.01 9,11.01"></polyline>
+                    </svg>
+                    <span>Status: ${data.status}</span>
+                </div>
+                <div class="metadata-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span>LLM Calls: ${data.llm_calls_used}</span>
+                </div>
+                <div class="metadata-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12,6 12,12 16,14"></polyline>
+                    </svg>
+                    <span>User ID: ${data.user_id}</span>
+                </div>
+                <div class="metadata-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14,2 14,8 20,8"></polyline>
+                    </svg>
+                    <span>Doc ID: ${data.doc_id ? data.doc_id.substring(0, 8) + '...' : 'N/A'}</span>
+                </div>
+                <div class="metadata-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12,6 12,12 16,14"></polyline>
+                    </svg>
+                    <span>${new Date(data.timestamp).toLocaleString()}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLLAPSIBLE RAW DATA SECTION -->
+        <div class="collapsible-section">
+            <details style="margin-top: 20px;">
+                <summary style="cursor: pointer; font-weight: 600; padding: 10px; background: rgba(0,0,0,0.05); border-radius: 5px;">
+                    🔧 Raw Data & Debug Information
+                </summary>
+                <div style="margin-top: 15px;">
+                    <div class="result-section">
+                        <div class="result-header" style="font-size: 14px;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14,2 14,8 20,8"></polyline>
+                            </svg>
+                            Original Invoice Text
+                        </div>
+                        <div class="result-content">
+                            <div style="white-space: pre-wrap; font-family: monospace; font-size: 12px; background: #f8f9fa; padding: 15px; border-radius: 5px; max-height: 300px; overflow-y: auto;">
+                                ${data.invoice_text || 'No invoice text available'}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="result-section">
+                        <div class="result-header" style="font-size: 14px;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14,2 14,8 20,8"></polyline>
+                            </svg>
+                            Complete JSON Response
+                        </div>
+                        <div class="result-content">
+                            <div class="result-json" style="font-size: 11px; max-height: 400px; overflow-y: auto;">${JSON.stringify(data, null, 2)}</div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+    `;
+
+    // Add the enhanced CSS for the new layout
+    const enhancedCSS = `
+        <style>
+        .main-analysis-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .analysis-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .primary-analysis {
+            border: 2px solid #3b82f6;
+            background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+        }
+
+        .secondary-analysis {
+            border: 1px solid #e5e7eb;
+        }
+
+        .analysis-header {
+            background: #3b82f6;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .overall-status.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #059669;
+            border: 1px solid #059669;
+        }
+
+        .overall-status.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #d97706;
+            border: 1px solid #d97706;
+        }
+
+        .three-way-match-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            padding: 25px;
+        }
+
+        .document-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .document-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .document-icon {
+            font-size: 18px;
+            margin-right: 8px;
+        }
+
+        .document-title {
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .match-indicator {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .match-indicator.success {
+            background: #10b981;
+            color: white;
+        }
+
+        .match-indicator.error {
+            background: #ef4444;
+            color: white;
+        }
+
+        .card-content {
+            padding: 16px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .detail-item.highlight {
+            background: rgba(59, 130, 246, 0.05);
+            padding: 8px;
+            border-radius: 4px;
+            border-left: 3px solid #3b82f6;
+        }
+
+        .detail-item .label {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .detail-item .value {
+            font-size: 14px;
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.open {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-badge.delivered {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .receipts-timeline {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 0 25px;
+        }
+
+        .receipt-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .receipt-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+
+        .receipt-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .receipt-details {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .receipt-condition.condition-good {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .comparison-matrix {
+            background: #f8fafc;
+            padding: 20px;
+            margin: 0 25px 25px 25px;
+            border-radius: 8px;
+        }
+
+        .matrix-header h4 {
+            margin: 0 0 15px 0;
+            color: #374151;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .comparison-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+
+        .comparison-item.match {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .comparison-item.mismatch {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .comparison-header {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .comparison-status {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .comparison-details {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .comparison-details small {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .risk-recommendation-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .risk-assessment-card, .recommendation-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .risk-assessment-card .card-header, .recommendation-card .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .risk-level, .recommendation-level {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .financial-impact h5, .recommended-actions h5 {
+            margin: 0 0 10px 0;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .impact-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .impact-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .impact-label {
+            color: #6b7280;
+        }
+
+        .impact-value {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .action-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #374151;
+        }
+
+        .detailed-findings {
+            background: #f8fafc;
+        }
+
+        .findings-header {
+            background: #374151;
+            color: white;
+            padding: 15px 20px;
+        }
+
+        .findings-header h4 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .findings-grid {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .finding-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .finding-title {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .finding-content {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #4b5563;
+        }
+
+        .compact-metadata {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+        }
+
+        .metadata-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 12px;
+        }
+
+        .metadata-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #6b7280;
+        }
+
+        .metadata-item svg {
+            opacity: 0.7;
+        }
+
+        .collapsible-section {
+            margin-top: 20px;
+        }
+
+        .collapsible-section summary {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .three-way-match-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .risk-recommendation-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        </style>
+    `;
+
+    resultsContainer.innerHTML = enhancedCSS + mainAnalysisHtml;
+    scrollToBottom('resultsContainer');
+}
+
+        function displayAnalysisError(error) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            resultsContainer.innerHTML = `
+                <div class="message assistant">
+                    <div class="message-avatar">❌</div>
+                    <div>
+                        <div class="message-content" style="background: var(--error-color); color: white;">
+                            <strong>Analysis Failed</strong><br>
+                            ${error}
+                        </div>
+                        <div class="message-time">${new Date().toLocaleTimeString()}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addMessage(content, sender) {
+            const container = document.getElementById('messagesContainer');
+            const messageId = Date.now();
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.setAttribute('data-message-id', messageId);
+            
+            const avatar = sender === 'user' ? 'You' : 'AI';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div>
+                    <div class="message-content">${content}</div>
+                    <div class="message-time">${new Date().toLocaleTimeString()}</div>
+                </div>
+            `;
+            
+            container.appendChild(messageDiv);
+            scrollToBottom('messagesContainer');
+            return messageId;
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById('messagesContainer');
+            const typingId = Date.now();
+            
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant';
+            typingDiv.setAttribute('data-typing-id', typingId);
+            typingDiv.innerHTML = `
+                <div class="message-avatar">AI</div>
+                <div class="typing-indicator">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(typingDiv);
+            scrollToBottom('messagesContainer');
+            return typingId;
+        }
+
+        function hideTypingIndicator(typingId) {
+            const element = document.querySelector(`[data-typing-id="${typingId}"]`);
+            if (element) element.remove();
+        }
+
+        function addTimestampToMessage(messageId) {
+            const element = document.querySelector(`[data-message-id="${messageId}"] .message-time`);
+            if (element) element.textContent = new Date().toLocaleTimeString();
+        }
+
+        function updateSendButton(enabled) {
+            const button = document.getElementById('sendButton');
+            button.disabled = !enabled;
+            
+            if (enabled) {
+                button.innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+                    </svg>
+                `;
+            } else {
+                button.innerHTML = '<div class="spinner"></div>';
+            }
+        }
+
+        function scrollToBottom(containerId) {
+            const container = document.getElementById(containerId);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
